@@ -70,6 +70,14 @@
 
 Подробности: [GOALS.md](GOALS.md), [RESURRECT.md](RESURRECT.md), [RULES.md](RULES.md).
 
+## Публикации
+
+- **Превращаем кирпич в рабочую лошадку** — манифест 100% разработки на телефоне (Хабр, 2026-11-30): https://habr.com/ru/articles/1113902/
+
+## Автор
+
+- **Резюме и контакты:** https://x2v0.github.io/
+
 ## Ссылки
 
 - Builder: https://github.com/x2v0/dsh-builder

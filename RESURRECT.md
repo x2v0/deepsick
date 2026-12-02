@@ -16,7 +16,7 @@
 
 1. **`dsh-builder`** — собирает DSH под Android (артефакт `45725287927`).
 2. **`dsh-deepsick`** — адаптер (готов).
-3. **`deepsick`** — создан, цель сформулирована, `GOALS.md` актуален.
+3. **`deepsick`** — создан, цель сформулирована, `GOALS.md` актуален, `v0.1.0` выпущен.
 4. **`deepsick`-профиль** — добавлен в `$DSH_HOME/profiles/deepsick/cordis.patch.yml`.
 5. **`dsh-deepsick`** — скопирован в `node_modules/@x2v0/dsh-deepsick` (в артефакте).
 6. **Правила #14/#15** — не меняем, а добавляем; everything is plugin.
@@ -25,14 +25,17 @@
 
 ### 1. MVP моста (`bridge/`)
 
-- `mtapi` — **не нужен** (заменён на Go-сервер из `goshell`).
 - **Go-сервер** (на базе `goshell-android`) — отдаёт UI (DSH) и API (OpenAI-формат) на `127.0.0.1:8333`.
 - **WebView-мост** — стучится в `chat.deepseek.com` (пул источников, капча).
 - **SSE** — возвращает ответ в DSH.
 - **MCP-сервер** — максимальный набор инструментов (файлы, shell, git, APK-сборка, DevTools, телефон).
 
-### 2. Реестр источников
+### 2. Реестр источников (паттерны MTProxy)
 
+- Multiple secrets → реестр источников (аккаунты, API-ключи).
+- Workers → пул WebView-профилей.
+- Stats port → панель здоровья источников.
+- Random padding → имитация «человеческого» трафика.
 - Тип, приоритет, лимиты, здоровье, WebView-профиль.
 - Стратегии выбора: round-robin, по приоритету, по наименьшей загрузке.
 
@@ -40,6 +43,12 @@
 
 - Go-сервер (`goshell`) + WebView (DSH UI) + WebView-мост (DeepSeek) + MCP + DevTools.
 - UI (React, адаптивный).
+
+### 4. Динамические плагины DSH (опционально)
+
+- Проблема: `dsh plugin add` + ручная запись в `cordis.patch.yml` + перезапуск.
+- Обход для `deepsick`: один плагин (`@x2v0/dsh-deepsick`) + все инструменты через MCP внутри Go-сервера.
+- Опционально: PR в DSH для динамической загрузки (как VS Code). Не блокер.
 
 ## Команды для старта
 
@@ -90,4 +99,6 @@ node --import tsx/esm apps/cli/src/bin.ts --profile deepsick
 - Adapter: https://github.com/x2v0/dsh-deepsick
 - DeepSick: https://github.com/x2v0/deepsick
 - Goshell (отправная точка): https://github.com/x2v0/goshell-android
+- MTProxy (паттерны): https://github.com/x2v0/MTProxy
+- Telegram-Android (структура): https://github.com/x2v0/Telegram-Android
 - Блог: https://x2v0.github.io/blog/

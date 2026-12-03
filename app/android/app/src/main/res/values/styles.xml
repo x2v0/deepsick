@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Базовая тема: без ActionBar, т.к. UI — это WebView -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+    </style>
+</resources>

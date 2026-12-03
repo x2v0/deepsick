@@ -49,11 +49,20 @@
 
 ## 3. Плагины первого класса
 
-| Плагин | Что делает | Host (Go) | Client (HTML/JS) |
+Каждый плагин — **отдельный репозиторий** (свой `go.mod`, свой CI). `deepsick` собирает их как зависимости.
+
+| Плагин | Репозиторий | Что делает | Привязан к DSH? |
 |---|---|---|---|
-| `deepsick`-мост | WebView к DeepSeek (PoW, SSE, tool calling) | `app/go/` | вкладка чата |
-| `mtapi` | REST API, debug, DevTools | `mtapi`-сервер | вкладка API/debug |
-| `goshell` | файлы, shell, APK-сборка | `goshell`-сервер | вкладка сборки |
+| `deepsick`-мост | `x2v0/dsh-deepseek` | WebView к DeepSeek (PoW, SSE, tool calling) | да (ядро) |
+| `mtapi` | `x2v0/mtapi` | REST API к Android (замена Termux:API): батарея, Wi-Fi, контакты, SMS, камера, датчики, logcat | **нет** (универсальное) |
+| `webview-dbg` | `x2v0/webview-dbg` | Универсальный дебаггер WebView: DOM, JS, Playwright (имитация ввода) | **нет** (универсальное) |
+| `goshell` | `x2v0/goshell-android` | Файлы (SAF), shell, APK-сборка | **нет** (универсальное) |
+
+**`deepsick`** — интегратор. Он подключает `mtapi`, `webview-dbg`, `goshell` как плагины (fibers в `stc-go`), но они **не привязаны** к нему и могут использоваться любым приложением.
+
+**`mtapi`** — это замена Termux:API. Отдельное GUI-приложение, из которого нам нужны только REST API и доступ к Android internals (не UI). Подключается как Go-зависимость (`go get github.com/x2v0/mtapi`).
+
+**`webview-dbg`** — универсальный дебаггер WebView. Не привязан к DSH. Использует Playwright для **имитации человеческого ввода** (нажатие, свайп, ввод текста). Для стабильности работает через **мок-GUI** (как в [`x2v0/mtapi/demo`](https://x2v0.github.io/mtapi/demo/)).
 
 ### 3.1. Референсы (не код, только идеи)
 

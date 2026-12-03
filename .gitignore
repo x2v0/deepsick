@@ -1,0 +1,21 @@
+# Сборки
+app/build/
+app/dist/
+dist/
+*.apk
+*.apk.idsig
+*.apk.signed.tmp.idsig
+
+# Go-бинарь
+app/dist/deepsick
+app/android/app/src/main/jniLibs/arm64-v8a/*.so
+
+# Временные файлы
+*.bak
+*.tmp
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.iml

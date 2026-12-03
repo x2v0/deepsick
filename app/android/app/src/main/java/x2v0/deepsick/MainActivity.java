@@ -25,14 +25,6 @@ public class MainActivity extends BaseMainActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        addOverlayButton("🔑 DeepSeek Login", Gravity.TOP | Gravity.START, v -> {
-            if (dsWebView != null) {
-                dsWebView.setVisibility(View.VISIBLE);
-                if (dsWebView.getUrl() == null) {
-                    dsWebView.loadUrl("https://chat.deepseek.com");
-                }
-            }
-        });
     }
 
     @Override
@@ -59,11 +51,14 @@ public class MainActivity extends BaseMainActivity {
         });
 
         dsWebView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
-        dsWebView.setVisibility(View.GONE);
+        dsWebView.setVisibility(View.VISIBLE);
 
         root.addView(dsWebView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Сразу грузим DeepSeek (Шаг 1c: без промежуточной страницы Go).
+        dsWebView.loadUrl("https://chat.deepseek.com");
     }
 
     private void injectTokenExtractor(WebView view) {
@@ -92,6 +87,7 @@ public class MainActivity extends BaseMainActivity {
             runOnUiThread(() -> {
                 if (dsWebView != null) {
                     dsWebView.setVisibility(View.GONE);
+                    if (webView != null) webView.setVisibility(View.VISIBLE);
                     Log.i(TAG, "Login successful, hidden dsWebView");
                 }
             });

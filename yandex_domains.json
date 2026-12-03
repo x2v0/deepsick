@@ -1,0 +1,78 @@
+[
+  {
+    "domain": "yandex.com",
+    "country": "Yandex.com"
+  },
+  {
+    "domain": "yandex.ru",
+    "country": "Russia"
+  },
+  {
+    "domain": "ya.ru",
+    "country": "Russia"
+  },
+  {
+    "domain": "yandex.by",
+    "country": "Belarus"
+  },
+  {
+    "domain": "yandex.kz",
+    "country": "Kazakhstan"
+  },
+  {
+    "domain": "yandex.uz",
+    "country": "Uzbekistan"
+  },
+  {
+    "domain": "yandex.com.tr",
+    "country": "Turkey"
+  },
+  {
+    "domain": "yandex.fr",
+    "country": "France"
+  },
+  {
+    "domain": "yandex.az",
+    "country": "Azerbaijan"
+  },
+  {
+    "domain": "yandex.com.ge",
+    "country": "Georgia"
+  },
+  {
+    "domain": "yandex.com.am",
+    "country": "Armenia"
+  },
+  {
+    "domain": "yandex.co.il",
+    "country": "Israel"
+  },
+  {
+    "domain": "yandex.lv",
+    "country": "Latvia"
+  },
+  {
+    "domain": "yandex.lt",
+    "country": "Lithuania"
+  },
+  {
+    "domain": "yandex.ee",
+    "country": "Estonia"
+  },
+  {
+    "domain": "yandex.md",
+    "country": "Moldova"
+  },
+  {
+    "domain": "yandex.tm",
+    "country": "Turkmenistan"
+  },
+  {
+    "domain": "yandex.tj",
+    "country": "Tajikistan"
+  },
+  {
+    "domain": "yandex.eu",
+    "country": "Europe"
+  }
+]

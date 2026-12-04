@@ -39,6 +39,7 @@ nav button {
   color: var(--text);
   border-bottom: 2px solid transparent;
   cursor: pointer;
+  font-size: 0.9rem;
 }
 nav button.active {
   border-bottom-color: var(--accent);
@@ -52,6 +53,8 @@ main { flex: 1; overflow: hidden; position: relative; }
 }
 .tab-content.active { display: flex; }
 #chat-messages { flex: 1; overflow-y: auto; padding: 16px; }
+.msg { margin-bottom: 12px; line-height: 1.4; }
+.msg b { color: var(--accent); }
 .input-area {
   display: flex;
   padding: 12px;
@@ -75,6 +78,7 @@ main { flex: 1; overflow: hidden; position: relative; }
   border-radius: 4px;
   color: white;
   cursor: pointer;
+  font-size: 1.2rem;
 }
 #log-output { padding: 16px; overflow-y: auto; flex: 1; font-size: 0.8rem; white-space: pre-wrap; }
 #plugin-list { list-style: none; padding: 16px; }

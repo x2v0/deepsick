@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"embed"
 	"encoding/json"
 	"flag"
 	"fmt"
+	iofs "io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -12,11 +14,15 @@ import (
 	"os/signal"
 	"sync"
 	"syscall"
+	"time"
 
 	stc "github.com/0xdenny218/stc-go"
 	"github.com/x2v0/goshell-android/shell/go/pkg/repository/fs"
 	"github.com/x2v0/goshell-android/shell/go/pkg/server"
 )
+
+//go:embed ui/*
+var uiFS embed.FS
 
 var (
 	authMu   sync.Mutex
@@ -45,84 +51,100 @@ func main() {
 	}
 	s := server.New(repo)
 
-	// --- Вставляем эндпоинты из cmd/server/main.go ---
+	// --- CORS Helper ---
+	setCORS := func(w http.ResponseWriter) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	}
+
+	// --- API Endpoints ---
 	s.Mux.HandleFunc("/api/auth", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost { http.Error(w, "POST only", http.StatusMethodNotAllowed); return }
+		setCORS(w)
+		if r.Method == http.MethodOptions { return }
 		var body struct { Token string `json:"token"`; Cookie string `json:"cookie"` }
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil { http.Error(w, err.Error(), http.StatusBadRequest); return }
-		authMu.Lock(); dsToken = body.Token; dsCookie = body.Cookie; authMu.Unlock()
-		if dsToken == "JS_LOG" {
-			log.Printf("[JS] %s", dsCookie)
-		} else if dsToken == "FETCH_HOOK" {
-			log.Printf("[FETCH_HOOK] %s", dsCookie)
+		json.NewDecoder(r.Body).Decode(&body)
+		authMu.Lock()
+		if body.Token == "JS_LOG" {
+			log.Printf("[UI] %s", body.Cookie)
 		} else {
+			dsToken = body.Token; dsCookie = body.Cookie
 			log.Printf("[AUTH] Received DeepSeek token (len=%d)", len(dsToken))
 		}
+		authMu.Unlock()
 		w.WriteHeader(http.StatusOK)
 	})
 
 	s.Mux.HandleFunc("/api/pending", func(w http.ResponseWriter, r *http.Request) {
+		setCORS(w)
+		if r.Method == http.MethodOptions { return }
 		w.Header().Set("Content-Type", "application/json")
 		select {
-		case p := <-promptCh: log.Printf("[PENDING] handing prompt len=%d", len(p)); json.NewEncoder(w).Encode(map[string]string{"prompt": p})
+		case p := <-promptCh: json.NewEncoder(w).Encode(map[string]string{"prompt": p})
 		default: w.Write([]byte(`{"prompt": null}`))
 		}
 	})
 
-	s.Mux.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost { http.Error(w, "POST only", http.StatusMethodNotAllowed); return }
-		var body struct { Messages []struct { Role string `json:"role"`; Content string `json:"content"` } `json:"messages"` }
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil { http.Error(w, err.Error(), http.StatusBadRequest); return }
-		var prompt string
-		for _, m := range body.Messages { if m.Role == "user" { prompt = m.Content } }
-		if prompt == "" { http.Error(w, "no user message", http.StatusBadRequest); return }
-		log.Printf("[DSH] prompt len=%d, queueing", len(prompt))
-		select {
-		case promptCh <- prompt:
-		default: http.Error(w, "queue full", http.StatusTooManyRequests); return
-		}
-		w.Header().Set("Content-Type", "text/event-stream")
-		w.Header().Set("Cache-Control", "no-cache")
-		w.Header().Set("Connection", "keep-alive")
-		flusher, _ := w.(http.Flusher)
-		for msg := range chunkCh {
-			if msg.Done {
-				w.Write([]byte("data: [DONE]\n\n"))
-				if flusher != nil { flusher.Flush() }
-				log.Printf("[DSH] done, stream finished")
-				return
-			}
-			delta, _ := json.Marshal(map[string]any{ "choices": []map[string]any{{ "delta": map[string]string{"content": msg.Text} }} })
-			w.Write([]byte("data: ")); w.Write(delta); w.Write([]byte("\n\n"))
-			if flusher != nil { flusher.Flush() }
-		}
-	})
-
 	s.Mux.HandleFunc("/api/chunk", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost { http.Error(w, "POST only", http.StatusMethodNotAllowed); return }
+		setCORS(w)
+		if r.Method == http.MethodOptions { return }
 		var msg chunkMsg
-		if err := json.NewDecoder(r.Body).Decode(&msg); err != nil { http.Error(w, err.Error(), http.StatusBadRequest); return }
+		json.NewDecoder(r.Body).Decode(&msg)
 		select {
-		case chunkCh <- msg: log.Printf("[CHUNK] text=%q done=%v", msg.Text, msg.Done)
+		case chunkCh <- msg:
 		default: log.Printf("[CHUNK] buffer full, dropping")
 		}
 		w.WriteHeader(http.StatusOK)
 	})
 
-	s.Mux.HandleFunc("/api/auth/status", func(w http.ResponseWriter, r *http.Request) {
-		authMu.Lock(); ok := dsToken != ""; authMu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]bool{"authenticated": ok})
+	s.Mux.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
+		setCORS(w)
+		if r.Method == http.MethodOptions { return }
+		log.Printf("[DSH] --- NEW REQUEST ---")
+		
+		var body struct { Messages []struct { Role string `json:"role"`; Content string `json:"content"` } `json:"messages"` }
+		json.NewDecoder(r.Body).Decode(&body)
+		var prompt string
+		if len(body.Messages) > 0 { prompt = body.Messages[0].Content }
+
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Connection", "keep-alive")
+		flusher, _ := w.(http.Flusher)
+		if flusher != nil { flusher.Flush() }
+
+		if prompt == "test" {
+			for i := 0; i < 3; i++ {
+				time.Sleep(300 * time.Millisecond)
+				msg := fmt.Sprintf("data: {\"choices\":[{\"delta\":{\"content\":\" Fake Chunk %d \"}}]}\n\n", i)
+				w.Write([]byte(msg))
+				if flusher != nil { flusher.Flush() }
+			}
+			w.Write([]byte("data: [DONE]\n\n"))
+			if flusher != nil { flusher.Flush() }
+			return
+		}
+
+		select {
+		case promptCh <- prompt:
+		default: http.Error(w, "queue full", http.StatusTooManyRequests); return
+		}
+		for msg := range chunkCh {
+			if msg.Done {
+				w.Write([]byte("data: [DONE]\n\n"))
+				if flusher != nil { flusher.Flush() }
+				return
+			}
+			delta, _ := json.Marshal(map[string]any{"choices": []map[string]any{{ "delta": map[string]string{"content": msg.Text} }}})
+			w.Write([]byte("data: ")); w.Write(delta); w.Write([]byte("\n\n"))
+			if flusher != nil { flusher.Flush() }
+		}
 	})
 
-	s.Mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" { http.NotFound(w, r); return }
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprintf(w, "<h1>DeepSick Core (stc-go) is running</h1>\n")
-		fmt.Fprintf(w, "<p>Plugins loaded via stc-go fibers.</p>\n")
-	})
+	uiSub, _ := iofs.Sub(uiFS, "ui")
+	s.Mux.Handle("/", http.FileServer(http.FS(uiSub)))
 
-	// --- Запуск HTTP-сервера через stc-go Effect ---
+	// --- HTTP Server ---
 	srv := &http.Server{Handler: s.Mux}
 	addr := fmt.Sprintf("127.0.0.1:%d", *port)
 	ln, err := net.Listen("tcp", addr)
@@ -135,7 +157,7 @@ func main() {
 		return func() error { return srv.Shutdown(context.Background()) }
 	}); err != nil { log.Fatal(err) }
 
-	// --- Загрузка плагинов (Fibers) ---
+	// --- Plugins ---
 	plugins := []string{"dsh-deepseek", "mtapi", "webview-dbg", "goshell"}
 	for _, name := range plugins {
 		name := name
@@ -153,6 +175,5 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	<-ctx.Done()
-	log.Print("shutting down: rewinding all effects")
 	if err := root.Close(); err != nil { log.Printf("close: %v", err) }
 }

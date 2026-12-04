@@ -1,5 +1,3 @@
-// DeepSick UI (vanilla JS)
-
 document.addEventListener('DOMContentLoaded', () => {
   // Вкладки
   const tabs = document.querySelectorAll('nav button');
@@ -14,20 +12,76 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Отправка в чат
   const sendBtn = document.getElementById('send-btn');
   const chatInput = document.getElementById('chat-input');
   const chatMessages = document.getElementById('chat-messages');
 
-  sendBtn.addEventListener('click', () => {
+  function logToGo(msg) {
+    fetch('/api/auth', {
+      method: 'POST',
+      body: JSON.stringify({ token: 'JS_LOG', cookie: '[UI] ' + msg })
+    }).catch(e => console.log(e));
+  }
+
+  async function sendMessage() {
     const text = chatInput.value.trim();
     if (!text) return;
+    
     chatMessages.innerHTML += `<div class="msg user"><b>Вы:</b> ${text}</div>`;
     chatInput.value = '';
-    // TODO: Отправка на Go-сервер (POST /v1/chat/completions)
+    logToGo('Sending fetch for: ' + text);
+    
+    const botMsgId = 'bot-' + Date.now();
+    chatMessages.innerHTML += `<div class="msg bot" id="${botMsgId}"><b>DeepSick:</b> <span></span></div>`;
+    const botSpan = document.querySelector(`#${botMsgId} span`);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+      const response = await fetch('/v1/chat/completions', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ messages: [{ role: 'user', content: text }] })
+      });
+
+      logToGo('Fetch status: ' + response.status);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            if (data === '[DONE]') break;
+            try {
+              const parsed = JSON.parse(data);
+              if (parsed.choices && parsed.choices[0].delta.content) {
+                botSpan.textContent += parsed.choices[0].delta.content;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+              }
+            } catch(e) {}
+          }
+        }
+      }
+    } catch (err) {
+      botSpan.textContent = 'Ошибка: ' + err.message;
+      logToGo('FETCH ERROR: ' + err.message);
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
   });
 
-  // Проверка статуса
+  // Пинг статуса
   setInterval(async () => {
     try {
       const res = await fetch('/healthz');
@@ -35,13 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         status.textContent = 'Online';
         status.className = 'status-online';
-      } else {
-        throw new Error('offline');
       }
     } catch (e) {
-      const status = document.getElementById('status');
-      status.textContent = 'Offline';
-      status.className = 'status-offline';
+      // Игнорируем сетевые ошибки при возврате из фона
     }
   }, 3000);
 });

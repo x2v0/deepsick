@@ -47,11 +47,13 @@
 - Плагины — файлы в APK, загружаются в runtime через `stc-go`.
 - Горячая замена — через перезагрузку fiber в `stc-go` (без WASM, WebView справляется сам).
 
-### 2.3. UI: WebView + HTML/JS (без React, без Electron)
+### 2.3. UI: WebView + HTML/JS (по образу `mtapi`)
 
-- Тёмная тема (как DSH), но без 3M LOC.
-- Vanilla JS + HTML/CSS (как в `goshell`).
+- **100% ванильный HTML/CSS/JS** (без React, Vue, сборщиков).
+- **Мок-GUI на GitHub Pages** (`x2v0.github.io/deepsick/demo/`). Разработка UI ведется в браузере на ПК/телефоне, затем 1:1 переносится в WebView.
+- Тёмная тема, вкладки (Чат, Логи, Настройки, Плагины).
 - Container queries (не `@media`) для адаптивности.
+- Интеграция с `webview-dbg` для отладки прямо в APK.
 
 ### 2.4. Чего НЕ делаем
 
@@ -94,11 +96,12 @@
 
 **`webview-dbg`** — универсальный дебаггер WebView. Не привязан к DSH. Использует Playwright для **имитации человеческого ввода** (нажатие, свайп, ввод текста). Для стабильности работает через **мок-GUI** (как в [`x2v0/mtapi/demo`](https://x2v0.github.io/mtapi/demo/)).
 
-### 3.1. Референсы (не код, только идеи)
+### 3.1. Референсы (адаптация идей)
 
-- [`dsh-deepseek-web-login`](https://github.com/cv-superding/dsh-deepseek-web-login) — PoW, SSE, tool calling, троттлинг, auto-continue.
-- [`dsh-opencode-go-usage`](https://github.com/moondrop12138/dsh-opencode-go-usage) — структура плагина (host + client, RPC, `cordis.patch.yml`).
-- [`MTProxy`](https://github.com/x2v0/MTProxy) — паттерны реестра источников.
+- [`dsh-deepseek-web-login`](https://github.com/cv-superding/dsh-deepseek-web-login) — **Протокол:** логика `create_pow_challenge`, SSE-парсер, `auto-continue`, обработка 429.
+- [`dsh-opencode-go-usage`](https://github.com/moondrop12138/dsh-opencode-go-usage) — **Структура плагина:** RPC-контракт (`client-request`/`server-response`), UI-панель.
+- [`MTProxy`](https://github.com/x2v0/MTProxy) — **Реестр источников:** multiple secrets, workers, stats port, random padding (для `sources/registry.go`).
+- [`mtapi`](https://github.com/x2v0/mtapi) — **GUI-подход:** 100% ванильный стек, мок-GUI на GitHub Pages для отладки.
 
 ## 4. Непрерывность
 

@@ -19,7 +19,7 @@
 
 - **Revertible effects** — каждый side effect имеет обратный (LIFO-откат при выгрузке плагина).
 - **Reactive coeffects** — плагины объявляют зависимости (`Inject`), ядро следит за их готовностью (`Pending/Loading/Active/Unloading`).
-- **WASM hot-reload** (через `wazero`) — плагины можно менять на лету.
+- **DOM-инъекция (WebView)** — отправка промптов через `textarea` и нажатие Enter.
 - **Stable registry** — реестр плагинов, не ломается при перезагрузке.
 - **5 теорем** (Preservation, Recovery, Ordering, Progress, Confluence) — property-based тесты.
 
@@ -45,7 +45,7 @@
 
 - `deepsick` — это **APK**, всё уже в `assets/`.
 - Плагины — файлы в APK, загружаются в runtime через `stc-go`.
-- Горячая замена — через `stc-go/wasm` (WASM) или перезагрузку fiber.
+- Горячая замена — через перезагрузку fiber в `stc-go` (без WASM, WebView справляется сам).
 
 ### 2.3. UI: WebView + HTML/JS (без React, без Electron)
 
@@ -68,6 +68,7 @@
 | **Нейтральность** | Один интерфейс для DeepSeek + плагинов | Интегратор (`stc-go` fibers) |
 | **Жизненный цикл** | Тесты, ревью, CI, откат | MCP-инструменты (`shell`, `git`, `apk`) |
 | **Безопасность** | Политики для сети, файлов, секретов, бюджета | `stc-go` (effects) + MCP (белый список) |
+| **PoW и Заголовки** | Обход WAF без WASM | Перехват `x-ds-pow-response` и `x-hif-leim` через JS-хук |
 | **Состояние** | Задачи, зависимости, память, история | `billion-context` + `stc-go` (fibers) |
 
 **Узкие места (из статьи «Армия в терминале»):**
@@ -283,7 +284,7 @@ MCP-сервер внутри Go-сервера, чтобы DSH-агент мо�
   - Скрытый (`dsWebView`) — фоновый DeepSeek (держит сессию, решает капчу, отправляет fetch).
 - ✅ **Перехват токена** — JS-мост извлекает `userToken` и `cookie` из `localStorage` скрытого WebView и отправляет в Go-сервер.
 - ✅ **Go-сервер** — эндпоинты `/api/auth`, `/api/pending`, `/api/chunk`, `/v1/chat/completions`.
-- ⏳ **Отправка запросов** — внедрение JS-логики для `fetch` к DeepSeek из скрытого WebView (с обходом WAF/PoW).
+- ⏳ **DOM-инъекция (Фаза 2)** — внедрение текста в `textarea` и нажатие Enter (WebView сам решает PoW, WASM не нужен).
 - ⏳ **MCP-сервер** — в разработке.
 - ⏳ **Интеграция `stc-go`** — в разработке.
 - ⏳ **UI DSH (WebView)** — в разработке.

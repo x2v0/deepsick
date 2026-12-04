@@ -44,10 +44,8 @@ public class BaseMainActivity extends Activity {
 
         webView.setVisibility(View.GONE);
 
-        TextView logsBtn = addOverlayButton("🪵 Logs", Gravity.TOP | Gravity.END, v -> showLogs());
         onCreateBody(root);
         setContentView(root);
-        logsBtn.bringToFront();
 
         ImportHelper.handleSendIntent(this, getIntent());
         ServerLauncher.start(this);

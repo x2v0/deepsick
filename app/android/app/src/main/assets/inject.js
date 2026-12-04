@@ -88,29 +88,24 @@
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
       textarea.focus();
 
-      setTimeout(() => {
-        const ta = document.querySelector('textarea');
-        if (!ta) return;
-
-        let sendBtn = null;
-        const searchArea = ta.parentElement.parentElement || document.body;
-        const candidates = searchArea.querySelectorAll('button, div[role="button"]');
-        for (let el of candidates) {
-          if (el.querySelector('svg')) {
-            const rect = el.getBoundingClientRect();
-            if (rect.left > ta.getBoundingClientRect().left && rect.width < 60) {
+        setTimeout(() => {
+          const textarea = document.querySelector('textarea');
+          if (!textarea) return;
+          const textareaRect = textarea.getBoundingClientRect();
+          let sendBtn = null;
+          document.querySelectorAll('svg, button, div').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.left > textareaRect.right - 20 && Math.abs((r.top + r.height/2) - (textareaRect.top + textareaRect.height/2)) < 50) {
               sendBtn = el;
             }
+          });
+          if (sendBtn) {
+            window.AndroidBridge.onLog('[TAP] Found button (v0.4.0 logic), clicking...');
+            sendBtn.click();
+          } else {
+            window.AndroidBridge.onLog('[TAP] Button NOT found');
           }
-        }
-
-        if (sendBtn) {
-          window.AndroidBridge.onLog('[TEST_TAP] Found send button by SVG! Clicking...');
-          sendBtn.click();
-        } else {
-          window.AndroidBridge.onLog('[TEST_TAP] Send button NOT found');
-        }
-      }, 2000);
+        }, 2000);
 
     } catch (e) {}
   }, 2000);

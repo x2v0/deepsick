@@ -14,11 +14,8 @@ import (
 	"os/signal"
 	"sync"
 	"syscall"
-	"time"
 
 	stc "github.com/0xdenny218/stc-go"
-	"github.com/x2v0/goshell-android/shell/go/pkg/repository/fs"
-	"github.com/x2v0/goshell-android/shell/go/pkg/server"
 )
 
 //go:embed ui/*
@@ -39,17 +36,12 @@ var chunkCh = make(chan chunkMsg, 64)
 var promptCh = make(chan string, 4)
 
 func main() {
-	rootDir := flag.String("root", "content", "content directory")
+	_ = flag.String("root", "content", "content directory") // Заглушка для Java
 	port := flag.Int("port", 8333, "HTTP listen port")
 	flag.Parse()
 
 	root := stc.New()
-
-	repo, err := fs.NewFS(*rootDir)
-	if err != nil {
-		log.Fatalf("fs.NewFS: %v", err)
-	}
-	s := server.New(repo)
+	mux := http.NewServeMux()
 
 	// --- CORS Helper ---
 	setCORS := func(w http.ResponseWriter) {
@@ -59,7 +51,7 @@ func main() {
 	}
 
 	// --- API Endpoints ---
-	s.Mux.HandleFunc("/api/auth", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/auth", func(w http.ResponseWriter, r *http.Request) {
 		setCORS(w)
 		if r.Method == http.MethodOptions { return }
 		var body struct { Token string `json:"token"`; Cookie string `json:"cookie"` }
@@ -75,7 +67,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	s.Mux.HandleFunc("/api/pending", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/pending", func(w http.ResponseWriter, r *http.Request) {
 		setCORS(w)
 		if r.Method == http.MethodOptions { return }
 		w.Header().Set("Content-Type", "application/json")
@@ -85,22 +77,27 @@ func main() {
 		}
 	})
 
-	s.Mux.HandleFunc("/api/chunk", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/chunk", func(w http.ResponseWriter, r *http.Request) {
 		setCORS(w)
 		if r.Method == http.MethodOptions { return }
 		var msg chunkMsg
 		json.NewDecoder(r.Body).Decode(&msg)
 		select {
 		case chunkCh <- msg:
-		default: log.Printf("[CHUNK] buffer full, dropping")
+		default: 
+			// Если UI не ждет ответа, сбрасываем старые данные
+			select {
+			case <-chunkCh:
+			default:
+			}
+			chunkCh <- msg
 		}
 		w.WriteHeader(http.StatusOK)
 	})
 
-	s.Mux.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
 		setCORS(w)
 		if r.Method == http.MethodOptions { return }
-		log.Printf("[DSH] --- NEW REQUEST ---")
 		
 		var body struct { Messages []struct { Role string `json:"role"`; Content string `json:"content"` } `json:"messages"` }
 		json.NewDecoder(r.Body).Decode(&body)
@@ -112,18 +109,6 @@ func main() {
 		w.Header().Set("Connection", "keep-alive")
 		flusher, _ := w.(http.Flusher)
 		if flusher != nil { flusher.Flush() }
-
-		if prompt == "test" {
-			for i := 0; i < 3; i++ {
-				time.Sleep(300 * time.Millisecond)
-				msg := fmt.Sprintf("data: {\"choices\":[{\"delta\":{\"content\":\" Fake Chunk %d \"}}]}\n\n", i)
-				w.Write([]byte(msg))
-				if flusher != nil { flusher.Flush() }
-			}
-			w.Write([]byte("data: [DONE]\n\n"))
-			if flusher != nil { flusher.Flush() }
-			return
-		}
 
 		select {
 		case promptCh <- prompt:
@@ -141,11 +126,12 @@ func main() {
 		}
 	})
 
+	// --- UI Endpoints ---
 	uiSub, _ := iofs.Sub(uiFS, "ui")
-	s.Mux.Handle("/", http.FileServer(http.FS(uiSub)))
+	mux.Handle("/", http.FileServer(http.FS(uiSub)))
 
 	// --- HTTP Server ---
-	srv := &http.Server{Handler: s.Mux}
+	srv := &http.Server{Handler: mux}
 	addr := fmt.Sprintf("127.0.0.1:%d", *port)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil { log.Fatal(err) }
@@ -165,7 +151,7 @@ func main() {
 			Name: name,
 			Apply: func(c *stc.Context) (stc.Inverse, error) {
 				log.Printf("[plugin] %s loaded", name)
-				return func() error { log.Printf("[plugin] %s unloaded", name); return nil }, nil
+				return func() error { return nil }, nil
 			},
 		})
 	}

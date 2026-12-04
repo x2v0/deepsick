@@ -19,3 +19,7 @@ app/android/app/src/main/jniLibs/arm64-v8a/*.so
 .idea/
 .vscode/
 *.iml
+
+# Go-бинарники (сборки на месте)
+app/go/deepsick-core
+deepsick-core/

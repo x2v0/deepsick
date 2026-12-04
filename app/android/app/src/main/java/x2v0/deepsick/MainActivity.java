@@ -3,8 +3,8 @@ package x2v0.deepsick;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -13,6 +13,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import org.json.JSONObject;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -32,17 +33,29 @@ public class MainActivity extends BaseMainActivity {
     protected void onCreateBody(FrameLayout root) {
         super.onCreateBody(root);
 
-        // 1. ПРИНУДИТЕЛЬНО ПОКАЗЫВАЕМ НАШ UI (так как BaseMainActivity его скрывает)
-        if (webView != null) {
-            webView.setVisibility(View.VISIBLE);
-            FrameLayout.LayoutParams uiParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0
-            );
-            uiParams.weight = 0.6f; // Наш UI - 60% экрана
-            webView.setLayoutParams(uiParams);
+        // 1. Убираем webView из root, чтобы перестроить layout
+        if (webView != null && webView.getParent() == root) {
+            root.removeView(webView);
         }
 
-        // 2. Настраиваем фоновый WebView DeepSeek
+        // 2. Создаем вертикальный LinearLayout (строго друг под другом)
+        LinearLayout splitLayout = new LinearLayout(this);
+        splitLayout.setOrientation(LinearLayout.VERTICAL);
+        splitLayout.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        // 3. Верхний UI (60%)
+        if (webView != null) {
+            webView.setVisibility(View.VISIBLE);
+            LinearLayout.LayoutParams uiParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.6f
+            );
+            splitLayout.addView(webView, uiParams);
+        }
+
+        // 4. Нижний DeepSeek (40%)
         dsWebView = new WebView(this);
         WebSettings s = dsWebView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -63,6 +76,10 @@ public class MainActivity extends BaseMainActivity {
 
         dsWebView.setWebViewClient(new WebViewClient() {
             @Override
+            public void onReceivedError(WebView view, android.webkit.WebResourceRequest req, android.webkit.WebResourceError err) {
+                Log.e(TAG, "dsWebView error: " + err.getDescription());
+            }
+            @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
                 if (url != null && url.contains("chat.deepseek.com")) {
@@ -78,17 +95,14 @@ public class MainActivity extends BaseMainActivity {
         });
 
         dsWebView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
-
-        // 3. Делаем dsWebView 1x1 пиксель и уводим за левый край экрана
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(1, 1);
-        params.gravity = Gravity.TOP | Gravity.START;
-        params.leftMargin = -100; // За пределами экрана
-        dsWebView.setLayoutParams(params);
-        dsWebView.setVisibility(View.VISIBLE); // Оставляем VISIBLE, чтобы Android не усыплял JS
         
-        root.addView(dsWebView);
+        LinearLayout.LayoutParams dsParams = new LinearLayout.LayoutParams(1, 1);
 
-        // 4. Загружаем DeepSeek
+        splitLayout.addView(dsWebView, dsParams);
+
+        // Добавляем splitLayout в корневой FrameLayout
+        root.addView(splitLayout);
+
         dsWebView.loadUrl("https://chat.deepseek.com");
     }
 
@@ -109,14 +123,33 @@ public class MainActivity extends BaseMainActivity {
 
     private class WebAppInterface {
         @JavascriptInterface
-        public void bringDeepSeekToFront() {
-            Log.i(TAG, "1x1 WebView active (no switch needed)");
+        public void tap(final float x, final float y) {
+            runOnUiThread(() -> {
+                try {
+                    long downTime = android.os.SystemClock.uptimeMillis();
+                    long eventTime = android.os.SystemClock.uptimeMillis() + 50;
+                    
+                    MotionEvent downEvent = MotionEvent.obtain(downTime, eventTime, MotionEvent.ACTION_DOWN, x, y, 0);
+                    MotionEvent upEvent = MotionEvent.obtain(downTime, eventTime + 20, MotionEvent.ACTION_UP, x, y, 0);
+                    
+                    dsWebView.dispatchTouchEvent(downEvent);
+                    dsWebView.dispatchTouchEvent(upEvent);
+                    
+                    downEvent.recycle();
+                    upEvent.recycle();
+                    
+                    Log.i(TAG, "Native TAP dispatched at: " + x + ", " + y);
+                } catch (Exception e) {
+                    Log.e(TAG, "Tap failed", e);
+                }
+            });
         }
 
         @JavascriptInterface
-        public void bringUIToFront() {
-            Log.i(TAG, "UI is always in front");
-        }
+        public void bringDeepSeekToFront() {} // Заглушка
+
+        @JavascriptInterface
+        public void bringUIToFront() {} // Заглушка
 
         @JavascriptInterface
         public void onLog(String msg) {
@@ -131,14 +164,11 @@ public class MainActivity extends BaseMainActivity {
                     JSONObject json = new JSONObject();
                     json.put("token", "JS_LOG");
                     json.put("cookie", msg);
-                    String payload = json.toString();
                     try (OutputStream os = conn.getOutputStream()) {
-                        os.write(payload.getBytes(StandardCharsets.UTF_8));
+                        os.write(json.toString().getBytes(StandardCharsets.UTF_8));
                     }
                     conn.getResponseCode();
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to send JS log to Go", e);
-                }
+                } catch (Exception e) {}
             }).start();
         }
 
@@ -154,14 +184,11 @@ public class MainActivity extends BaseMainActivity {
                     JSONObject json = new JSONObject();
                     json.put("text", text);
                     json.put("done", done);
-                    String payload = json.toString();
                     try (OutputStream os = conn.getOutputStream()) {
-                        os.write(payload.getBytes(StandardCharsets.UTF_8));
+                        os.write(json.toString().getBytes(StandardCharsets.UTF_8));
                     }
                     conn.getResponseCode();
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to send chunk to Go", e);
-                }
+                } catch (Exception e) {}
             }).start();
         }
     }

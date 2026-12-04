@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+  "io"
 	iofs "io/fs"
 	"log"
 	"net"
@@ -35,11 +36,45 @@ type chunkMsg struct {
 var chunkCh = make(chan chunkMsg, 64)
 var promptCh = make(chan string, 4)
 
+// ringBuffer хранит последние N строк лога.
+type ringBuffer struct {
+  mu    sync.Mutex
+  lines []string
+  max   int
+}
+
+var logRing = &ringBuffer{max: 500}
+
+func (r *ringBuffer) Add(s string) {
+  r.mu.Lock()
+  defer r.mu.Unlock()
+  r.lines = append(r.lines, s)
+  if len(r.lines) > r.max {
+    r.lines = r.lines[len(r.lines)-r.max:]
+  }
+}
+
+func (r *ringBuffer) Get() []string {
+  r.mu.Lock()
+  defer r.mu.Unlock()
+  out := make([]string, len(r.lines))
+  copy(out, r.lines)
+  return out
+}
+
+type logWriter struct{}
+
+func (logWriter) Write(p []byte) (n int, err error) {
+  logRing.Add(string(p))
+  return len(p), nil
+}
+
 func main() {
 	_ = flag.String("root", "content", "content directory") // Заглушка для Java
 	port := flag.Int("port", 8333, "HTTP listen port")
 	flag.Parse()
 
+  log.SetOutput(io.MultiWriter(os.Stderr, logWriter{}))
 	root := stc.New()
 	mux := http.NewServeMux()
 
@@ -125,6 +160,20 @@ func main() {
 			if flusher != nil { flusher.Flush() }
 		}
 	})
+
+  mux.HandleFunc("/api/logs", func(w http.ResponseWriter, r *http.Request) {
+    setCORS(w)
+    if r.Method == http.MethodOptions { return }
+    if r.Method == http.MethodPost {
+      var body struct { Line string `json:"line"` }
+      json.NewDecoder(r.Body).Decode(&body)
+      if body.Line != "" { logRing.Add(body.Line + "\n") }
+      w.WriteHeader(http.StatusOK)
+      return
+    }
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(map[string]any{"lines": logRing.Get()})
+  })
 
 	// --- UI Endpoints ---
 	uiSub, _ := iofs.Sub(uiFS, "ui")

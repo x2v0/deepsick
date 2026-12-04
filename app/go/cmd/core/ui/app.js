@@ -17,9 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatMessages = document.getElementById('chat-messages');
 
   function logToGo(msg) {
-    fetch('/api/auth', {
+    fetch('/api/logs', {
       method: 'POST',
-      body: JSON.stringify({ token: 'JS_LOG', cookie: '[UI] ' + msg })
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ line: '[UI] ' + msg })
     }).catch(e => console.log(e));
   }
 
@@ -94,4 +95,17 @@ document.addEventListener('DOMContentLoaded', () => {
       // Игнорируем сетевые ошибки при возврате из фона
     }
   }, 3000);
+
+  // Поллинг логов сервера
+  const logOutput = document.getElementById('log-output');
+  setInterval(async () => {
+    try {
+      const res = await fetch('/api/logs');
+      const data = await res.json();
+      if (data && data.lines && logOutput) {
+        logOutput.textContent = data.lines.join('');
+        logOutput.scrollTop = logOutput.scrollHeight;
+      }
+    } catch (e) {}
+  }, 1000);
 });

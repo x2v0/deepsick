@@ -41,11 +41,28 @@ public class MainActivity extends BaseMainActivity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(dsWebView, true);
 
+        dsWebView.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage consoleMessage) {
+                Log.i(TAG, "[CONSOLE] " + consoleMessage.message() + " (Line " + consoleMessage.lineNumber() + ")");
+                return true;
+            }
+        });
+
         dsWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (url != null && url.contains("chat.deepseek.com")) {
+                    injectTokenExtractor(view);
+                    Log.i(TAG, "Injected JS early (onPageStarted)");
+                }
+            }
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (url != null && url.contains("chat.deepseek.com")) {
                     injectTokenExtractor(view);
+                    Log.i(TAG, "Injected JS late (onPageFinished)");
                 }
             }
         });
@@ -80,10 +97,32 @@ public class MainActivity extends BaseMainActivity {
         @JavascriptInterface
         public void onLog(String msg) {
             Log.i(TAG, "[JS] " + msg);
+            new Thread(() -> {
+                try {
+                    URL url = new URL("http://127.0.0.1:8333/api/auth");
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/json");
+                    JSONObject json = new JSONObject();
+                    json.put("token", "JS_LOG");
+                    json.put("cookie", msg);
+                    String payload = json.toString();
+                    try (OutputStream os = conn.getOutputStream()) {
+                        os.write(payload.getBytes(StandardCharsets.UTF_8));
+                    }
+                    conn.getResponseCode();
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to send JS log to Go", e);
+                }
+            }).start();
         }
 
         @JavascriptInterface
         public void onLoginSuccess() {
+            // Temporarily disabled auto-hide for debugging (Rule #14)
+            Log.i(TAG, "Login successful (debug mode: dsWebView stays visible)");
+            /* 
             runOnUiThread(() -> {
                 if (dsWebView != null) {
                     dsWebView.setVisibility(View.GONE);
@@ -91,6 +130,7 @@ public class MainActivity extends BaseMainActivity {
                     Log.i(TAG, "Login successful, hidden dsWebView");
                 }
             });
+            */
         }
 
         @JavascriptInterface
@@ -147,4 +187,16 @@ public class MainActivity extends BaseMainActivity {
             }).start();
         }
     }
+
+    @Override
+    public void onBackPressed() {
+        if (dsWebView != null && dsWebView.getVisibility() == View.VISIBLE) {
+            dsWebView.setVisibility(View.GONE);
+            if (webView != null) webView.setVisibility(View.VISIBLE);
+            Log.i(TAG, "Back pressed, switched to main UI");
+        } else {
+            super.onBackPressed();
+        }
+    }
+
 }

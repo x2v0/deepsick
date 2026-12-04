@@ -1,61 +1,60 @@
-(async function() {
-  if (window._dsInjected) return;
-  window._dsInjected = true;
+// --- DeepSick Universal Network Hook V4 ---
+(function() {
+  if (window.AndroidBridge) window.AndroidBridge.onLog('[V4] Script injected!');
 
-  function diag() {
+  function logReq(type, url, headers, body) {
+    // Пропускаем всё, кроме нужных нам запросов
+    if (!url.includes('/chat/completion') && !url.includes('/create_pow_challenge')) return;
+
     try {
-      const tok = localStorage.getItem('userToken') || '';
-      const ck = document.cookie || '';
-      const keys = Object.keys(localStorage).join(',');
-      if (window.AndroidBridge) {
-        window.AndroidBridge.onLog('DIAG token.len=' + tok.length +
-          ' cookie.len=' + ck.length +
-          ' hasWaf=' + (ck.indexOf('aws-waf-token') !== -1) +
-          ' keys=' + keys);
-      }
-    } catch (e) {
-      if (window.AndroidBridge) window.AndroidBridge.onLog('DIAG err=' + e.message);
+      let bodyStr = '';
+      if (typeof body === 'string') bodyStr = body;
+      else if (body) bodyStr = JSON.stringify(body);
+      
+      const logData = { type: type, url: url, headers: headers || {}, body: bodyStr };
+      const msg = '[NET_V4] ' + JSON.stringify(logData);
+      if (window.AndroidBridge) window.AndroidBridge.onLog(msg);
+    } catch(e) {
+      if (window.AndroidBridge) window.AndroidBridge.onLog('[NET_V4_ERR] ' + e.message);
     }
   }
-  setTimeout(diag, 3000);
-  setTimeout(diag, 8000);
-  setTimeout(diag, 15000);
 
-  let lastToken = '';
-  setInterval(() => {
-    const token = localStorage.getItem('userToken');
-    if (token && token.length > 10 && token !== lastToken) {
-      lastToken = token;
-      if (window.AndroidBridge) {
-        window.AndroidBridge.onTokenExtracted(token, document.cookie);
-        window.AndroidBridge.onLoginSuccess();
+  if (!window._ds_v4) {
+    window._ds_v4 = true;
+    
+    // 1. Fetch (на случай если переедет на него)
+    const origFetch = window.fetch;
+    window.fetch = async function(...args) {
+      const url = (typeof args[0] === 'string') ? args[0] : (args[0] && args[0].url) || '';
+      const req = args[1] || {};
+      let h = {};
+      if (req.headers) {
+         if (req.headers instanceof Headers) { req.headers.forEach((v, k) => h[k] = v); }
+         else { h = req.headers; }
       }
-    }
-  }, 2000);
+      logReq('fetch', url, h, req.body);
+      return origFetch.apply(this, args);
+    };
 
-  setInterval(async () => {
-    if (!window.AndroidBridge) return;
-    try {
-      const res = await fetch('http://127.0.0.1:8333/api/pending');
-      const data = await res.json();
-      if (data && data.prompt) {
-        window.AndroidBridge.onLog('Got prompt: ' + data.prompt.substring(0, 20) + '...');
-        const fakeResponse = 'Это тестовый ответ из WebView. Вы спросили: ' + data.prompt;
-        const words = fakeResponse.split(' ');
-        for (let i = 0; i < words.length; i++) {
-          await fetch('http://127.0.0.1:8333/api/chunk', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({text: words[i] + ' ', done: false})
-          });
-          await new Promise(r => setTimeout(r, 50));
-        }
-        await fetch('http://127.0.0.1:8333/api/chunk', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({text: '', done: true})
-        });
-      }
-    } catch (e) {}
-  }, 2000);
+    // 2. XHR с перехватом заголовков
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+    
+    XMLHttpRequest.prototype.open = function(m, url) { 
+      this._u = url; 
+      this._h = {}; 
+      return origOpen.apply(this, arguments); 
+    };
+    
+    XMLHttpRequest.prototype.setRequestHeader = function(k, v) { 
+      this._h[k] = v; 
+      return origSetHeader.apply(this, arguments); 
+    };
+    
+    XMLHttpRequest.prototype.send = function(b) { 
+      if (this._u) logReq('xhr', this._u, this._h, b); 
+      return origSend.apply(this, arguments); 
+    };
+  }
 })();

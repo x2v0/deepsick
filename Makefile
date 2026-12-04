@@ -10,7 +10,13 @@ all: apk
 apk:
 	cd app && make apk
 
+install: apk
+	termux-open app/build/deepsick.apk
+
+
 release: apk
+	@echo 'Updating wta.yaml version...'
+	@python3 -c "import re; f=open('app/wta.yaml'); s=f.read(); s=re.sub(r'version:.*', 'version: ' + '$(VERSION)'.replace('v',''), s); f=open('app/wta.yaml','w').write(s)"
 	@if [ ! -f $(APK_PATH) ]; then \
 		echo "Error: $(APK_PATH) not found. Run 'make apk' first."; \
 		exit 1; \

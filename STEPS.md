@@ -45,7 +45,8 @@
 
 | Шаг | Что нужно сделать | Время на ПК (оценка) | Статус |
 | :--- | :--- | :--- | :--- |
-| **13. Logs to Web UI**| `/api/logs` (ring buffer) + вкладка "Логи" в Web UI | 4 часа | ⏳ Первый |
+| **13. Logs to Web UI**| `/api/logs` + вкладка "Логи" | 4 часа | ✅ Сделано (v0.5.1) |
+| **14. Fix Output** | Найти кнопку в DeepSeek (DOM, shadow-root?) | 2 часа | 🔴 Критично |
 | **14. MCP-сервер** | `/mcp`: `tools/list`, `tools/call` (файлы, shell, APK) | 2 дня (16 ч) | ⏳ |
 | **15. DSH API layer** | DSH API (sessions, agent loop, tools) поверх `stc-go` | 3 дня (24 ч) | ⏳ |
 | **16. Парсер `cordis.yml`** | Читать `cordis.yml`, маппить плагины на `stc-go` fibers | 2 дня (16 ч) | ⏳ |

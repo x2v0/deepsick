@@ -1,6 +1,6 @@
 # Root Makefile for deepsick
 APP_NAME := deepsick
-VERSION := v0.4.0
+VERSION := v0.5.1
 APK_PATH := app/build/deepsick.apk
 
 .PHONY: all apk release clean

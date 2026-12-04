@@ -22,6 +22,36 @@
 7. **`GOALS.md`** — архитектура: `stc-go` ядро, host+client плагины, MCP, WASM hot-reload.
 8. **`GOALS_OLD.md`** — старые цели (сохранены для истории).
 
+## 🎯 Следующий шаг (начни отсюда)
+
+**Фаза 0 — Диагностика.** Два независимых трека, можно параллельно.
+
+### Трек A: `stc-go` (ядро)
+
+```bash
+cd ~
+git clone https://github.com/0xdenny218/stc-go.git
+cd stc-go
+ls -la && cat go.mod
+go test -race ./...
+ls -la examples/plugin-http/
+cat examples/plugin-http/README.md | head -40
+```
+
+**Цель:** убедиться, что `stc-go` собирается, тесты проходят, пример работает. Понять API (`Load`, `Dispose`, `Inject`, `Effect`).
+
+### Трек B: реальный `fetch` DeepSeek
+
+Добавить в `app/android/app/src/main/assets/inject.js` хук на `window.fetch` (только для URL с `/api/v0/`), чтобы увидеть **точный** запрос, который DeepSeek шлёт сам:
+
+- URL, метод, заголовки (`Authorization`, `x-hif-*`, `x-ds-pow-response`), тело.
+- Пересобрать: `make dist`, установить, залогиниться, отправить сообщение в DeepSeek.
+- Снять лог: `rish -c "logcat -c" && rish -c "logcat -s DeepSick:*"`.
+
+**Цель:** получить реальный формат запроса (PoW, SSE, tool calling), чтобы затем реализовать его в Go (адаптация `dsh-deepseek-web-login`).
+
+**После Фазы 0** — перейти к Фазе 1 (ядро `stc-go` + пустой UI).
+
 ## Что осталось (Фаза 0 и далее)
 
 ### Фаза 0. Диагностика (1–2 дня)

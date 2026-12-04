@@ -1,24 +1,27 @@
 # deepsick
 
-**Бесплатный, непрерывный доступ к DeepSeek для работы над одним программным проектом — через встроенный WebView-мост, без API-ключа и без внешнего браузера. Победить Claude Code.**
+**Бесконечно, бесплатно писать приложения** — 100% на телефоне (Android, Termux), без ПК, без API-ключа. И **победить Claude Code** — делать то, что он умеет, и гораздо больше.
 
 ## Что это
 
 `deepsick` — Android APK, который объединяет:
 
-- **Go-сервер** (на базе `goshell-android`) — отдаёт UI и API (OpenAI-формат) на `127.0.0.1:8333`.
-- **Встроенный WebView-мост** — стучится в `chat.deepseek.com` (капча, PoW, WAF).
-- **MCP-сервер** — максимальный набор инструментов (файлы, shell, git, APK-сборка, DevTools, телефон).
-- **Mobile DevTools** — DOM-инспектор, перехват fetch, консоль JS.
+- **Ядро** — `stc-go` (Cordis на Go): revertible effects, reactive coeffects, WASM hot-reload.
+- **Плагины** — отдельные репозитории:
+  - `dsh-deepseek` — WebView к DeepSeek (PoW, SSE, tool calling).
+  - `mtapi` — REST API к Android (замена Termux:API).
+  - `webview-dbg` — универсальный дебаггер WebView (DOM, JS, Playwright).
+  - `goshell` — файлы (SAF), shell, APK-сборка.
+- **MCP** — инструменты для агента (файлы, shell, git, APK, DevTools, телефон).
+- **UI** — WebView + HTML/JS (vanilla, тёмная тема).
 
 ## Как это работает
 
-1. **DSH** (DeepSeek Harness) отправляет запрос через `deepsick`-адаптер.
-2. **Адаптер** делает `POST http://127.0.0.1:8333/v1/chat/completions` (OpenAI-формат).
-3. **Go-сервер** принимает запрос, передаёт его в WebView.
-4. **WebView** открывает `chat.deepseek.com`, решает PoW, отправляет запрос, возвращает ответ.
-5. **Go-сервер** возвращает SSE в DSH.
-6. **DSH** отображает ответ в UI.
+1. **AI** (DeepSeek) через `deepsick` отправляет запрос.
+2. **`stc-go`** загружает плагины (fibers) и управляет их жизненным циклом.
+3. **DeepSeek-мост** (`dsh-deepseek`) перехватывает токен, решает PoW, шлёт `fetch`.
+4. **MCP-сервер** отдаёт инструменты (файлы, shell, APK).
+5. **UI** (WebView) показывает чат, вкладки, графики.
 
 ## Чем отличается от Claude Code
 
@@ -26,7 +29,7 @@
 |---|---|---|
 | Платформа | ПК / сервер | Android (APK) |
 | Цена | Платная подписка | Бесплатно (веб-версия) |
-| Сборка приложений | Нет | `make apk` на телефоне (~17 сек) |
+| Сборка приложений | Нет | `make apk` на телефоне |
 | Mobile DevTools | Нет | DOM-инспектор, fetch, консоль |
 | SAF-доступ к файлам | Через ФС | Через Unix-сокет |
 | Управление телефоном | Нет | REST API (батарея, камера, Wi-Fi) |
@@ -36,18 +39,21 @@
 
 | Компонент | Роль |
 |-----------|------|
-| `bridge/server` | Go-сервер (OpenAI-формат, MCP, реестр источников). |
-| `bridge/webview` | WebView (капча, WAF, PoW, `chat.deepseek.com`). |
-| `bridge/sources` | Реестр источников (аккаунты, API-ключи, прокси). |
 | `app/` | APK (WebView + Go-сервер + MCP + DevTools). |
+| `bridge/` | Go-модуль (ядро, тестируется на ПК). |
+| `stc-go/` | Cordis на Go (ядро композиции плагинов). |
 
 ## Статус
 
-- ✅ `dsh-builder` — сборка DSH под Android (готово).
-- ✅ `dsh-deepsick` — адаптер (готово).
-- ⏳ `deepsick` (этот проект) — мост + APK (в разработке).
-- ⏳ MCP-сервер — в разработке.
-- ⏳ Mobile DevTools — в разработке.
+- ✅ `dsh-builder` — сборка DSH под Android.
+- ✅ `dsh-deepseek` — адаптер.
+- ✅ `app/` — APK (2.8 MB), мост end-to-end (фейковый ответ).
+- ✅ `wta` 4.2 — `assets` для `type: custom`.
+- ⏳ `stc-go` — интеграция (Фаза 1).
+- ⏳ DeepSeek-мост — реальный `fetch` (Фаза 2).
+- ⏳ `webview-dbg` — универсальный дебаггер (Фаза 3).
+- ⏳ `mtapi` — REST API (Фаза 4).
+- ⏳ `goshell` — файлы, shell, APK (Фаза 5).
 
 ## Транспорт
 
@@ -60,7 +66,8 @@
 
 1. **Auto-continue** — автоматическое продолжение оборванных ответов.
 2. **Умные паузы** — случайные интервалы, принудительный отдых после серии запросов.
-3. **Несколько источников доступа** — архитектурная возможность (аккаунты, API-ключи), если они у пользователя есть.
+3. **History Compaction** — упаковка истории (обход лимита на items).
+4. **Несколько источников доступа** — архитектурная возможность (аккаунты, API-ключи).
 
 ## Цели и мотивация
 
@@ -81,8 +88,13 @@
 ## Ссылки
 
 - Builder: https://github.com/x2v0/dsh-builder
-- Adapter: https://github.com/x2v0/dsh-deepsick
+- Adapter: https://github.com/x2v0/dsh-deepseek
 - Goshell (отправная точка): https://github.com/x2v0/goshell-android
+- MTProxy (референс): https://github.com/x2v0/MTProxy
+- stc-go (Cordis на Go): https://github.com/0xdenny218/stc-go
+- dsh-deepseek-web-login (референс): https://github.com/cv-superding/dsh-deepseek-web-login
+- dsh-opencode-go-usage (референс): https://github.com/moondrop12138/dsh-opencode-go-usage
+- dsh-turn-compact (референс): https://github.com/cv-superding/dsh-turn-compact
 - Блог: https://x2v0.github.io/blog/
 
 ## Лицензия

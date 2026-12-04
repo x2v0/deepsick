@@ -1,6 +1,7 @@
 # RESURRECT.md — холодный старт
 
 ## Где что лежит
+
 - `~/deepsick/` — корень проекта (репозиторий).
 - `~/deepsick/app/` — исходники APK (сгенерированы через `goshell init.sh`).
   - `app/android/.../MainActivity.java` — логика двух WebView (DSH + скрытый DeepSeek).
@@ -8,27 +9,70 @@
 - `~/deepsick/bridge/` — отдельный Go-модуль (ядро, тестируется на ПК).
 - `~/deepsick/ref/goshell/` — клон шаблона `goshell-android`.
 - `~/w2a/bin/wta` — сборщик APK на телефоне (используется в `make apk`).
+- `~/stc-go/` — Cordis на Go (ядро композиции плагинов). **Склонировать:** `git clone https://github.com/0xdenny218/stc-go.git`.
 
 ## Что сделано
-1. **APK собирается** (`cd app && make apk`). Размер ~2.7 MB.
+
+1. **APK собирается** (`cd app && make apk` или `make dist` из корня). Размер ~2.8 MB.
 2. **Скрытый WebView** (`dsWebView`) грузит `chat.deepseek.com` и перехватывает токен.
 3. **JS-мост** (`AndroidBridge`) передает токен и куки в Go-сервер (`/api/auth`).
-4. **Скрытие после логина** — по сигналу `onLoginSuccess()` WebView с DeepSeek уходит в фон, возвращая UI DSH.
-5. **Go-сервер** принимает задачи от DSH (`/v1/chat/completions`), кладет в очередь.
+4. **Скрытие после логина** — по сигналу `onLoginSuccess()` WebView с DeepSeek уходит в фон, возвращая UI DSH (пока заглушка Go).
+5. **Go-сервер** принимает задачи от DSH (`/v1/chat/completions`), кладет в очередь (`promptCh`), читает чанки (`chunkCh`).
+6. **`wta` 4.2** — `assets` для `type: custom` (наш патч). `inject.js` попадает в APK.
+7. **`GOALS.md`** — архитектура: `stc-go` ядро, host+client плагины, MCP, WASM hot-reload.
+8. **`GOALS_OLD.md`** — старые цели (сохранены для истории).
 
-## Что осталось
-### 1. JS-логика отправки запросов
-Сейчас скрипт в `MainActivity.java` только опрашивает `/api/pending`. Нужно добавить `fetch` к `chat.deepseek.com/api/v0/chat/completion`, который будет:
-- Отправлять `Authorization: Bearer <token>`.
-- Отправлять `aws-waf-token` из куки.
-- Решать PoW (через `sha3_wasm_bg.wasm`).
-- Читать SSE и отправлять куски обратно в Go (`/api/chunk`).
+## Что осталось (Фаза 0 и далее)
 
-### 2. MCP-сервер
-Реализовать инструменты (файлы, shell, APK-сборка) внутри Go-сервера.
+### Фаза 0. Диагностика (1–2 дня)
+- [ ] Склонировать `stc-go`, собрать, запустить тесты (`go test -race ./...`).
+- [ ] Перехватить **реальный** `fetch` DeepSeek: добавить в `inject.js` хук на `window.fetch` (только для `/api/v0/`), отправить сообщение в DeepSeek, снять `logcat` — получить URL, заголовки, тело, PoW.
+- [ ] Прочитать `examples/plugin-http` в `stc-go` — понять, как выглядит fiber-based HTTP-сервер.
+
+### Фаза 1. Ядро (`stc-go` + пустой UI) — 3–5 дней
+- [ ] Создать `deepsick-core/` (Go-приложение на `stc-go`).
+- [ ] Реализовать HTTP-сервер (UI + RPC).
+- [ ] Реализовать WebView (HTML/JS, тёмная тема, вкладки).
+- [ ] Реализовать пустые fibers для `dsh-deepseek`, `mtapi`, `webview-dbg`, `goshell`.
+- [ ] Собрать APK через `wta`, проверить, что UI открывается.
+
+### Фаза 2. DeepSeek-мост — 5–10 дней
+- [ ] Host half (Go): реальный `fetch` к DeepSeek (PoW, SSE), парсинг, tool calling (адаптация `dsh-deepseek-web-login`).
+- [ ] Client half (HTML/JS): вкладка чата с DeepSeek.
+- [ ] Проверка end-to-end: DSH → мост → DeepSeek → ответ.
+
+### Фаза 3. `webview-dbg` — 5–7 дней
+- [ ] Универсальный дебаггер WebView: `/debug`, `/devtools/json`, JS Logs, Playwright (с мок-GUI).
+
+### Фаза 4. `mtapi` — 5–7 дней
+- [ ] REST API к Android (30+ эндпоинтов), как зависимость.
+
+### Фаза 5. `goshell` — 3–5 дней
+- [ ] Файлы (SAF), shell, APK-сборка.
+
+### Фаза 6. Полировка + релиз — 3–5 дней
+- [ ] WASM hot-reload (TinyGo, `stc-go/wasm`).
+- [ ] MCP-сервер.
+- [ ] Тесты (`go test`, `node --test`).
+- [ ] Релиз APK (`v1.0.0`).
 
 ## Команды для старта
+
 ```bash
-cd ~/deepsick/app
-make apk && termux-open build/deepsick.apk
+# Сборка APK
+cd ~/deepsick && make dist
+
+# Установка
+termux-open dist/deepsick-0.1.0.apk
+
+# Логи
+rish -c "logcat -c" && rish -c "logcat -s DeepSick:*"
 ```
+
+## Ссылки
+
+- `GOALS.md` — текущая архитектура.
+- `GOALS_OLD.md` — старые цели.
+- `RULES.md` — правила (#0–#22).
+- `BUGS.md` — реестр багов.
+- `README.md` — краткое описание.

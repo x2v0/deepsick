@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/x2v0/goshell-android/shell/go/pkg/repository/fs"
 	"github.com/x2v0/goshell-android/shell/go/pkg/server"
@@ -32,6 +33,29 @@ var chunkCh = make(chan chunkMsg, 64)
 // promptCh — очередь промптов от DSH к WebView.
 // /v1/chat/completions кладёт сюда, /api/pending забирает.
 var promptCh = make(chan string, 4)
+
+type LogEntry struct {
+	Time  string `json:"time"`
+	Level string `json:"level"`
+	Msg   string `json:"msg"`
+}
+
+var (
+	logMutex sync.Mutex
+	logBuf   []LogEntry
+	logMax   = 1000
+)
+
+func addLog(level, msg string) {
+	logMutex.Lock()
+	defer logMutex.Unlock()
+	now := time.Now().Format("15:04:05")
+	logBuf = append(logBuf, LogEntry{Time: now, Level: level, Msg: msg})
+	if len(logBuf) > logMax {
+		logBuf = logBuf[1:]
+	}
+	log.Printf("[%s] %s", level, msg)
+}
 
 func main() {
 	root := flag.String("root", "content", "content directory")
@@ -160,6 +184,17 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	// Эндпоинт для сохранения DOM DeepSeek для анализа.
+
+	// Эндпоинт для получения логов (как в mtapi)
+	s.Mux.HandleFunc("/api/logs", func(w http.ResponseWriter, r *http.Request) {
+		logMutex.Lock()
+		defer logMutex.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(logBuf)
+	})
+
+	// Эндпоинт для проверки статуса авторизации.
 	s.Mux.HandleFunc("/api/auth/status", func(w http.ResponseWriter, r *http.Request) {
 		authMu.Lock()
 		ok := dsToken != ""

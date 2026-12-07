@@ -114,7 +114,27 @@
 - dsh-turn-compact (референс): https://github.com/cv-superding/dsh-turn-compact
 - AI-Guiders (референс идей C#/MCP): https://github.com/AI-Guiders
 - MCP Inspector (статья): https://habr.com/ru/articles/1079044/
-- Блог: https://x2v0.github.io/blog/
+
+### Блог (9 площадок)
+
+- **GitHub Pages (основная):** https://x2v0.github.io/blog/
+- **GitLab Pages:** https://xtovo.gitlab.io/blog
+- **Codeberg Pages:** https://x2v0.codeberg.page/blog
+- **Layero:** https://x2v0.layero.app
+- **htmlkin.ru:** https://x2v0.htmlkin.ru
+- **Cloudflare (через VPN):** https://blog1.valeriy-onuchin.workers.dev
+- **GitVerse Pages:** https://x2v0.gitverse.site/blog
+- **Telegram:** https://t.me/x2v0_blog
+- **VK (ВКонтакте):** https://vk.ru/club244007116
+
+### Blog series (о проекте)
+
+- **Манифест:** [deepsick: манифест проекта](https://x2v0.github.io/blog/#post-deepsick_manifest) — «для домохозяек», со словарём терминов.
+- **Манифест (Хабр):** [Превращаем кирпич в рабочую лошадку](https://x2v0.github.io/blog/#post-24) — публикация на Хабре.
+- **Скорость:** [20 секунд на телефоне vs Android Studio](https://x2v0.github.io/blog/#post-25) — сравнение сборок (Gradle vs `wta`).
+- **Метрики:** [Deep Math to measure Deep Sick](https://x2v0.github.io/blog/#post-27) — x16, METR, честное признание x8.
+- **DSH на Android:** [от 4 часов ада до 4 минут в облаке](https://x2v0.github.io/blog/#post-22) — `dsh-builder`.
+- **Архитектура блога:** [Index + Content](https://x2v0.github.io/blog/#post-28) — ленивая загрузка, идемпотентность.
 
 ## Лицензия
 

@@ -60,6 +60,10 @@
 | **17. `dsh.client`** | Поддержка `dsh.client` (клиентская половина плагина в WebView) | 1 день (8 ч) | ⏳ |
 | **18. Загрузка `dsh-*`** | Runtime-загрузка npm-плагинов DSH как fibers | 3 дня (24 ч) | ⏳ |
 | **19. Тест совместимости** | Прогнать реальный DSH-плагин (напр. `dsh-opencode-go-usage`) | 1 день (8 ч) | ⏳ |
+| **20. Skills (SKILL.md)** | Папка `skills/` в APK + инструмент `read_skill(name)` (из MCP Inspector) | 4 часа | ⏳ |
+| **21. Debug UI (mini-inspector)** | Вкладка «Debug» в Web UI: `tools/list`, `tools/call`, JSON-RPC history | 6 часов | ⏳ |
+| **22. CLI-режим MCP** | `./deepsick-mcp --call ... --args ...` для автотестов (без APK) | 4 часа | ⏳ |
+| **23. Stateless HTTP** | `/mcp` без сессий (MCP 2026), `_meta` с версией | 4 часа | ⏳ |
 
 ## 📝 Как ведем учет
 

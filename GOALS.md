@@ -15,6 +15,13 @@
 
 ### 2.1. Ядро: `stc-go` (Cordis на Go)
 
+
+**Научный фундамент:** [A Programming Paradigm for Spatiotemporal Composability](https://arxiv.org/abs/2408.11451) (Peking University, DeepSeek-AI).
+- **Temporal composability** — revertible effects (LIFO-откат).
+- **Spatial composability** — reactive coeffects (зависимости).
+- **Unified context** — один тип контекста для эффектов и зависимостей.
+- **5 метатеорем** — реализованы в `stc-go` как property-based тесты.
+
 Берём готовую библиотеку [`stc-go`](https://github.com/0xdenny218/stc-go) — Go-реализацию парадигмы spatiotemporal composability (та же, что в Cordis/DSH).
 
 - **Revertible effects** — каждый side effect имеет обратный (LIFO-откат при выгрузке плагина).

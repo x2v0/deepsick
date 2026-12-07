@@ -6,22 +6,22 @@
 
 `deepsick` — Android APK, который объединяет:
 
-- **Ядро** — `stc-go` (Cordis на Go): revertible effects, reactive coeffects, WASM hot-reload.
+- **Ядро** — [`stc-go`](https://github.com/0xdenny218/stc-go) (Cordis на Go): revertible effects, reactive coeffects, 5 метатеорем как property-based тесты.
 - **Плагины** — отдельные репозитории:
   - `dsh-deepseek` — WebView к DeepSeek (PoW, SSE, tool calling).
   - `mtapi` — REST API к Android (замена Termux:API).
   - `webview-dbg` — универсальный дебаггер WebView (DOM, JS, Playwright).
   - `goshell` — файлы (SAF), shell, APK-сборка.
 - **MCP** — инструменты для агента (файлы, shell, git, APK, DevTools, телефон).
-- **UI** — WebView + HTML/JS (vanilla, тёмная тема).
+- **UI** — WebView + HTML/JS (vanilla, тёмная тема, container queries).
 
 ## Как это работает
 
 1. **AI** (DeepSeek) через `deepsick` отправляет запрос.
 2. **`stc-go`** загружает плагины (fibers) и управляет их жизненным циклом.
-3. **DeepSeek-мост** (`dsh-deepseek`) перехватывает токен, решает PoW, шлёт `fetch`.
-4. **MCP-сервер** отдаёт инструменты (файлы, shell, APK).
-5. **UI** (WebView) показывает чат, вкладки, графики.
+3. **DeepSeek-мост** (`dsh-deepseek`) перехватывает токен (`userToken`), PoW-заголовки (`x-ds-pow-response`, `x-hif-leim`), шлёт `fetch` через `inject.js`.
+4. **MCP-сервер** отдаёт инструменты (файлы, shell, APK, DevTools).
+5. **UI** (WebView) показывает чат, вкладки (Чат, Логи, Настройки, Плагины), графики.
 
 ## Чем отличается от Claude Code
 
@@ -43,17 +43,17 @@
 | `bridge/` | Go-модуль (ядро, тестируется на ПК). |
 | `stc-go/` | Cordis на Go (ядро композиции плагинов). |
 
-## Статус
+## Статус (v0.6.0)
 
-- ✅ `dsh-builder` — сборка DSH под Android.
-- ✅ `dsh-deepseek` — адаптер.
-- ✅ `app/` — APK (2.8 MB), мост end-to-end (фейковый ответ).
-- ✅ `wta` 4.2 — `assets` для `type: custom`.
-- ⏳ `stc-go` — интеграция (Фаза 1).
-- ⏳ DeepSeek-мост — реальный `fetch` (Фаза 2).
-- ⏳ `webview-dbg` — универсальный дебаггер (Фаза 3).
-- ⏳ `mtapi` — REST API (Фаза 4).
-- ⏳ `goshell` — файлы, shell, APK (Фаза 5).
+- ✅ **Релиз [`v0.6.0`](https://github.com/x2v0/deepsick/releases/tag/v0.6.0)** — APK на GitHub.
+- ✅ **`/api/logs`** — ring buffer (1000 строк) в Go-сервере, Web UI читает.
+- ✅ **`bump_version.py`** — инкремент `versionCode`, `versionName` в `wta.yaml` (без regexp).
+- ✅ **`Makefile`** — цель `release`: bump → `make apk` → `gh release create`.
+- ✅ **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт).
+- ✅ **`wta` 4.2** — `assets` для `type: custom` (наш патч).
+- ⏳ **Блокер:** тап по кнопке отправки в DeepSeek не работает (1×1 WebView → отрицательные координаты). Решение: семантический поиск (`aria-label`, `data-testid`, fallback).
+- ⏳ **MCP-сервер** — в разработке (`/mcp`, stateless HTTP 2026).
+- ⏳ **DSH-совместимость** — загрузка `dsh-*` плагинов через MCP-мост.
 
 ## Транспорт
 
@@ -66,8 +66,25 @@
 
 1. **Auto-continue** — автоматическое продолжение оборванных ответов.
 2. **Умные паузы** — случайные интервалы, принудительный отдых после серии запросов.
-3. **History Compaction** — упаковка истории (обход лимита на items).
+3. **History Compaction** — упаковка истории (обход лимита на items, референс [`dsh-turn-compact`](https://github.com/cv-superding/dsh-turn-compact)).
 4. **Несколько источников доступа** — архитектурная возможность (аккаунты, API-ключи).
+
+## MCP — идеи из MCP Inspector
+
+Из [статьи про MCP Inspector](https://habr.com/ru/articles/1079044/) (Хабр, 2026) — в `GOALS.md` §5.1–5.4:
+
+- **§5.1 Skills (`SKILL.md`)** — папка `skills/` в APK + инструмент `read_skill(name)`. Рецепты («как и когда»), не просто tools.
+- **§5.2 Debug UI** — вкладка «Debug» в Web UI: `tools/list`, `tools/call`, JSON-RPC history (Cockpit-режим).
+- **§5.3 CLI-режим** — `./deepsick-mcp --call shell_exec --args '...'` для автотестов (без APK).
+- **§5.4 Stateless HTTP** — `/mcp` без сессий (MCP 2026), версия и capabilities в `_meta`.
+
+## DSH-совместимость
+
+`deepsick` — не просто «бесплатный Claude Code», а **Android-рантайм, совместимый с DSH** (DeepSeek Harness) на уровне API и плагинов. См. `GOALS.md` §2.6, §2.7.
+
+- **TS-плагины DSH** — напрямую нельзя (нужен JS-рантайм в APK, +5–10 MB). Решение: MCP-мост или переписать на Go.
+- **Go-плагины** — наш путь (fibers + TinyGo WASM).
+- **C# (AI-Guiders)** — только идеи, не код.
 
 ## Цели и мотивация
 
@@ -75,7 +92,7 @@
 - **Найти работу** — удалённо в DeepSeek (или в сообществе DeepSeek).
 - **Предложить сообществу** — как вклад в экосистему.
 
-Подробности: [GOALS.md](GOALS.md), [RESURRECT.md](RESURRECT.md), [RULES.md](RULES.md).
+Подробности: [GOALS.md](GOALS.md), [RESURRECT.md](RESURRECT.md), [STEPS.md](STEPS.md), [RULES.md](RULES.md).
 
 ## Публикации
 
@@ -95,6 +112,8 @@
 - dsh-deepseek-web-login (референс): https://github.com/cv-superding/dsh-deepseek-web-login
 - dsh-opencode-go-usage (референс): https://github.com/moondrop12138/dsh-opencode-go-usage
 - dsh-turn-compact (референс): https://github.com/cv-superding/dsh-turn-compact
+- AI-Guiders (референс идей C#/MCP): https://github.com/AI-Guiders
+- MCP Inspector (статья): https://habr.com/ru/articles/1079044/
 - Блог: https://x2v0.github.io/blog/
 
 ## Лицензия

@@ -1,8 +1,8 @@
 app:
   name: "deepsick"
   package: "x2v0.deepsick"
-  versionCode: 2
-  versionName: "0.2.0"
+  versionCode: 3
+  versionName: "0.6.0"
 
 type: custom
 

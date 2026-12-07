@@ -2,8 +2,9 @@
 APP_NAME := deepsick
 VERSION := v0.5.1
 APK_PATH := app/build/deepsick.apk
+DIST_PATH := dist/deepsick-0.1.0.apk
 
-.PHONY: all apk release clean
+.PHONY: all apk install dist release clean
 
 all: apk
 
@@ -13,6 +14,13 @@ apk:
 install: apk
 	termux-open app/build/deepsick.apk
 
+
+
+dist: apk
+	@mkdir -p dist
+	cp $(APK_PATH) $(DIST_PATH)
+	@echo "dist: $(DIST_PATH)"
+	termux-open $(DIST_PATH)
 
 release: apk
 	@echo 'Updating wta.yaml version...'

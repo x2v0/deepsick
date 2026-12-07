@@ -5,43 +5,48 @@
 - `~/deepsick/` — корень проекта (репозиторий).
 - `~/deepsick/app/` — исходники APK (сгенерированы через `goshell init.sh`).
   - `app/android/.../MainActivity.java` — логика двух WebView (DSH + скрытый DeepSeek).
-  - `app/go/cmd/server/main.go` — Go-сервер внутри APK (очередь, эндпоинты, SSE).
+  - `app/go/cmd/core/main.go` — Go-сервер внутри APK (очередь, эндпоинты, SSE). **Важно:** `cmd/core`, не `cmd/server`.
 - `~/deepsick/bridge/` — отдельный Go-модуль (ядро, тестируется на ПК).
 - `~/deepsick/ref/goshell/` — клон шаблона `goshell-android`.
 - `~/w2a/bin/wta` — сборщик APK на телефоне (используется в `make apk`).
 - `~/stc-go/` — Cordis на Go (ядро композиции плагинов). **Склонировать:** `git clone https://github.com/0xdenny218/stc-go.git`.
 
+## ✅ Что сделано (v0.6.0)
 
-## ✅ Что сделано (Фаза 2 закрыта)
-1. **Тап в DeepSeek работает** — кнопка отправки ищется через DOM (`svg` внутри `textarea`), клик происходит программно через `sendBtn.click()`. Нативный `MotionEvent` больше не нужен.
-2. **`dsWebView` скрыт (1x1 пиксель)** — DeepSeek работает в фоне, не занимая экран.
-3. **Парсер SSE (V22)** — корректно отсекает Chain of Thought (мысли), собирает только финальный `RESPONSE` и шлет в Go-сервер.
-4. **Желтая кнопка Logs** — временно работает (принудительно `bringToFront()`), позже уберем и переведем логи в Web UI.
-5. **Сборка APK** — `make install` собирает и ставит на телефон (~18 секунд).
+1. **Релиз `v0.6.0`** создан на GitHub: https://github.com/x2v0/deepsick/releases/tag/v0.6.0
+2. **`/api/logs`** — ring buffer (1000 строк) в Go-сервере, JSON-массив. Web UI читает через `/api/logs`.
+3. **`bump_version.py`** — инкремент `versionCode`, установка `versionName` (без `v`) в `wta.yaml`, без regexp (правило #2).
+4. **`Makefile`** — цель `release`: bump → `make apk` → `gh release create`. `DIST_PATH` использует `$(VERSION)`.
+5. **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт). Жёлтая кнопка Logs убрана (Web UI logs tab).
+6. **`/api/dump`** и спам `[DIAG3]` — удалены (были для отладки).
 
-## 🎯 Следующий шаг (Фаза 3)
-**Перевод логов в Web UI и MCP.**
-1. Сделать `/api/logs` в Go-сервере (ring buffer) и вкладку "Логи" в `app.js`, чтобы убрать желтую кнопку.
-2. Начать интеграцию MCP-сервера (`/mcp`) для инструментов (файлы, shell).
-3. Умные паузы (антифлуд) для DeepSeek.
+## 🔴 Текущая проблема (блокер)
+**Тап по кнопке отправки в DeepSeek не работает.**
 
-## ✅ Что сделано (v0.5.1)
-1. **Логи в Web UI** — `/api/logs` (ring buffer 500 строк) + поллинг в `app.js`. Вкладка «Логи» работает.
-2. **Сборка релиза** — `make release` в корне (собирает APK, пушит в GitHub Release).
-3. **Мост V22** — парсер SSE с отсечением CoT (Chain of Thought).
+**Симптомы (из `logcat`):**
+- `[POLLER_V22] GOT PROMPT` есть.
+- `[TAP] Button NOT found` (нет `[TAP] Found button`).
+- `[DIAG] textarea rect={"x":-24.5, "y":4.5, ...}` — **отрицательные координаты**.
+- `[DIAG] buttons=[{"tag":"svg", "x":-245, ...}, ...]` — все `x` отрицательные.
 
-## 🔴 Текущая проблема (требует внимания)
-**Вывод в чат не работает.** В логах есть `[POLLER_V22] GOT PROMPT`, но нет `[TAP] Found button` и нет `[V22] Hooked XHR`. Причина: селектор кнопки отправки в DeepSeek изменился, тап не срабатывает.
-**Что пробовали:**
-- `MotionEvent` (Native Tap) — не сработал в React.
-- `sendBtn.click()` по SVG (v0.4.0) — работало, но сейчас кнопка не находится.
-- Широкий поиск по DOM — тоже не нашёл.
+**Причина:** `dsWebView` 1×1 пиксель в углу → layout невидим → координаты за левым краем. Поиск по геометрии (`r.left > textareaRect.right - 10`) **никогда не сработает**. `shadowRoots=[]`, `iframes=0` — DOM обычный, кнопка есть.
 
-**Следующий шаг:**
-1. Вывести в лог `taRect` (координаты textarea) и все `button`/`svg` рядом (через `console.log`).
-2. Увидеть реальную структуру DOM DeepSeek (возможно, кнопка внутри `shadow-root` или `iframe`).
-3. Написать точный селектор (по `data-testid` или `aria-label`).
+**Решение:** семантический поиск (не по координатам):
+1. По `aria-label` / `data-testid` / `title` (regex `send|отправ|submit`).
+2. Fallback — последний `<button>` или `<svg>` внутри родителя `textarea`.
+
+**Статус:** патч **НЕ применён** (был готов, но не закоммичен). Следующая сессия — применить заново.
+
+## 🎯 Следующий шаг (начни отсюда)
+
+1. **Проверить:** `grep -n "semantic match" app/android/app/src/main/assets/inject.js` — должно быть пусто.
+2. **Применить патч:** заменить координатный поиск (`let sendBtn = null;` … `if (sendBtn) {`) на семантический (aria-label + fallback last button/svg).
+3. **Собрать:** `make release` → `v0.6.1`.
+4. **Тест:** open DeepSeek → написать вручную → `rish -c "logcat -s DeepSick:*"` → ждать `[TAP] semantic match` или `[TAP] fallback last`.
+5. **Если не сработает:** в логе `[TAP2] tag=... cls=... html=...` — по нему найти реальный `aria-label` и уточнить селектор.
 
 ## 🔧 Инфраструктура
 - `make install` — сборка + установка APK.
-- `make release` — сборка + GitHub Release (обновляет `wta.yaml` версию — **TODO**).
+- `make dist` — сборка + копирование в `dist/` + `termux-open`.
+- `make release` — bump версии (`bump_version.py`) → `make apk` → `gh release create`.
+- `scripts/bump_version.py` — инкремент `versionCode`, `versionName` в `wta.yaml`.

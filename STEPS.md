@@ -8,8 +8,8 @@
 ## 📊 Метрики (Текущий спринт)
 
 - **Сэкономлено времени:** ~75 часов.
-- **Критический статус:** Квота DeepSeek **47%**. Мост работает end-to-end.
-- **Текущая проблема:** нет блокеров. Фаза 2 закрыта, начинаем Фазу 3 (DSH-совместимость).
+- **Критический статус:** Квота DeepSeek **~50%**. Релиз **v0.6.0** создан (GitHub). Тап в DeepSeek **не работает** (1×1 WebView → отрицательные координаты).
+- **Текущая проблема:** кнопка отправки в DeepSeek не находится по координатам. Нужен семантический поиск (aria-label / data-testid / fallback).
 
 ## ✅ Завершенные шаги (Фаза 0, 1, 1.5)
 
@@ -39,6 +39,13 @@
 | **13. Logs to Web UI**| Сделать `/api/logs` и вкладку в Web UI | 4 часа | ⏳ Перенесено в Фазу 3 |
 
 
+## ✅ v0.6.0 (релиз)
+
+1. **`/api/logs`** — ring buffer (1000 строк) в Go-сервере, JSON-массив.
+2. **`bump_version.py`** — инкремент `versionCode`, `versionName` в `wta.yaml` (без regexp).
+3. **`Makefile`** — цель `release`: bump → `make apk` → `gh release create`.
+4. **APK собран** (`injecting 1 assets`), релиз: https://github.com/x2v0/deepsick/releases/tag/v0.6.0
+
 ## ⏳ Фаза 3: DSH-совместимость
 
 Цель: `deepsick` — Android-рантайм, совместимый с DSH (API, MCP, плагины). См. `GOALS.md` §2.6.
@@ -46,7 +53,7 @@
 | Шаг | Что нужно сделать | Время на ПК (оценка) | Статус |
 | :--- | :--- | :--- | :--- |
 | **13. Logs to Web UI**| `/api/logs` + вкладка "Логи" | 4 часа | ✅ Сделано (v0.5.1) |
-| **14. Fix Output** | Найти кнопку в DeepSeek (DOM, shadow-root?) | 2 часа | 🔴 Критично |
+| **14. Fix Output** | Семантический поиск кнопки (aria-label, data-testid, fallback last button/svg) | 2 часа | 🔴 Патч готов, не применён |
 | **14. MCP-сервер** | `/mcp`: `tools/list`, `tools/call` (файлы, shell, APK) | 2 дня (16 ч) | ⏳ |
 | **15. DSH API layer** | DSH API (sessions, agent loop, tools) поверх `stc-go` | 3 дня (24 ч) | ⏳ |
 | **16. Парсер `cordis.yml`** | Читать `cordis.yml`, маппить плагины на `stc-go` fibers | 2 дня (16 ч) | ⏳ |

@@ -28,6 +28,15 @@
 - **5 APK**: `base`, `goRO`, `goRW`, `webRO`, `webRW` (разные package names).
 - **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.4`).
 
+
+## 📜 goshell — история патчей
+
+Запусти в `~/gowrk/goshell`:
+
+    git log --oneline --decorate --graph
+
+**Как читать:** `v0.1.3` — `BUG-007` (RO-семантика). `v0.1.4` — `pkill -x` (Killed fix). `v0.1.2` — permissions/cleartext/ImportHelper. `v0.1.0`–`v0.1.1` — initial (5-level matryoshka, SAF, mock_saf).
+
 ## 🔴 Текущая проблема (блокер)
 **Тап по кнопке отправки в DeepSeek не работает.**
 

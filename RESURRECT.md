@@ -20,6 +20,14 @@
 5. **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт). Жёлтая кнопка Logs убрана (Web UI logs tab).
 6. **`/api/dump`** и спам `[DIAG3]` — удалены (были для отладки).
 
+## ✅ goshell v0.1.4 (отдельный репо)
+
+- **`BUG-007`**: `goRO`/`webRO` — read-only enforced (`readOnlyRepo`, `ErrReadOnly`, `405`).
+- **`v0.1.3`**: `tests/test_api.py` с `EXPECT_RO=1` (RED→GREEN, Хипп), `BUGS.md`.
+- **`v0.1.4`**: `pkill -9 -x` в `test-*` (не убивает `sh`/`make`), `make help`.
+- **5 APK**: `base`, `goRO`, `goRW`, `webRO`, `webRW` (разные package names).
+- **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.4`).
+
 ## 🔴 Текущая проблема (блокер)
 **Тап по кнопке отправки в DeepSeek не работает.**
 

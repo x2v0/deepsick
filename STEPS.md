@@ -71,3 +71,39 @@
 2. Фиксируем реальное время, затраченное с ИИ (от промпта до работающего кода).
 3. Записываем результат в таблицу.
 4. Если коэффициент ускорения меньше 5x — анализируем, почему (плохой промпт, сложная архитектура, нехватка контекста).
+
+
+## ❌ Фаза 4: ОТМЕНЕНО (matryoshka в одном дереве + 5 package names)
+
+**Архитектурный принцип:** `goshell-android` — референс. `goRO` — базис (read-only). `goRW` — **строится на базе `goRO`** (добавляется WRITE и SAF pick).
+**API-first:** REST API (как в `mtapi`) — основной интерфейс, UI (HTML) — вторичен.
+
+| Шаг | Что нужно сделать | Статус |
+| :--- | :--- | :--- |
+| **1. Create goRO** | Склонировать `goshell-android` в `goRO` на коммите `0ae1292` | ✅ Сделано |
+| **2. Makefile goRO** | `DEMO_APP ?= demo_ro` (чтобы не конфликтовать с `goRW`) | ⏳ |
+| **3. API goRO** | Добавить в `main.go`: ring buffer, `/api/logs`, `/api/files`, `/api/options` | ⏳ |
+| **4. Flags goRO** | Добавить `-storage-url` и `-log-level` (заглушки) в `main.go` | ⏳ |
+| **5. Java goRO** | Добавить `logv()` в `ServerService` (Java-логи в UI) | ⏳ |
+| **6. Build goRO** | `make demo_ro` (проверка API и read-only) | ⏳ |
+| **7. Push goRO** | Запушить в `x2v0/goRO` | ⏳ |
+| **8. Create goRW** | Копировать `goRO` → `goRW`. Добавить `WRITE`, `safblob`, `/api/saf/pick`. `DEMO_APP = demo_rw` | ⏳ |
+| **9. deepsick** | Перенести `goRW` и `mtapi` в `deepsick` | ⏳ |
+
+## ⏳ Фаза 5: goshell (Матрешка) + Тесты + Демо
+
+Цель: перейти на новую архитектуру `goshell` (5 уровней сборки) и закрыть её тестами.
+
+| Шаг | Что нужно сделать | Статус |
+| :--- | :--- | :--- |
+| **1. base.apk** | Минимальный скелет (8 КБ) | ✅ Сделано |
+| **2. goRO/goRW** | Headless Read-Only/Read-Write | ✅ Сделано |
+| **3. webRO/webRW** | WebView Read-Only/Read-Write | ✅ Сделано |
+| **4. Fix SAF WRITE** | Исправить протокол (добавить len) | ✅ v0.1.0 |
+| **5. POST /api/files** | Добавить в Go для тестов записи | ✅ v0.1.0 |
+| **6. Mock SAF** | Go-эмулятор Java-сокета для тестов | ✅ v0.1.0 |
+| **7. CLI Tests** | Тесты для goRO и goRW (Python, Go) | ✅ v0.1.0 |
+| **8. Web Demos** | `make demo-webRO`, `demo-webRW` | ⏳ |
+| **9. w2a Cleanup** | Навести порядок в w2a (до deepsick) | ⏳ |
+| **10. RO-семантика (BUG-007)** | readOnlyRepo + ErrReadOnly + 405 + тест | ✅ v0.1.3 |
+| **11. pkill -x в test-*** | `pkill -9 -x` вместо `-f` (не убивает sh/make) | ✅ v0.1.4 |

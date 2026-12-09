@@ -106,10 +106,15 @@
 | **6. Mock SAF** | Go-эмулятор Java-сокета для тестов | ✅ v0.1.0 |
 | **7. CLI Tests** | Тесты для goRO и goRW (Python, Go) | ✅ v0.1.0 |
 | **8. Web Demos** | `make demo-webRO`, `demo-webRW` | ✅ v0.1.5 |
-| **wta v4.3** | Tier 1-3.3 + diff + baseline + dump-manifest | ✅ (не закоммичено) |
-| **Tier 3.4 `strings`** | `wta strings <apk>` | ⏳ |
+| **wta v4.3** | Tier 1-3.3 + diff + baseline + dump-manifest | ✅ (закоммичено до 2026-12-09) |
+| **Tier 3.4 `strings`** | `wta strings <apk>` | ✅ (strings.go exists) |
 | **Signature v2/v3/v3.1/v4** | `internal/apksig/` | ⏳ |
 | **Move examples/tests** | `x2v0/wta-examples` | ⏳ |
 | **9. w2a Cleanup** | Навести порядок в w2a (до deepsick) | ⏳ |
 | **10. RO-семантика (BUG-007)** | readOnlyRepo + ErrReadOnly + 405 + тест | ✅ v0.1.3 |
 | **11. pkill -x в test-*** | `pkill -9 -x` вместо `-f` (не убивает sh/make) | ✅ v0.1.4 |
+| **12. wta inspect --diff** | Hipp-style exit 1 on diff | ✅ 2026-12-09 (`3ec648c`) |
+| **13. wta init --list/--template** | template registry + alias | ✅ 2026-12-09 (`7184cf2`) |
+| **14. wta validate --explain** | hints for failed checks (+JSON) | ✅ 2026-12-09 (`22bd3f2`) |
+| **15. wta diff --ignore + exit 1** | default file,buildTime; shared `filterDiffs`; Hipp exit | ✅ 2026-12-09 (`de686a9`, `0c3eeba`) |
+| **16. wta builtin:minimal\|webview** | resolve to `shells/go-webview/shell_webview.apk` | ✅ 2026-12-09 (`b2f5488`) |

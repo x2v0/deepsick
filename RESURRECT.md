@@ -30,6 +30,17 @@
 - **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.5`).
 
 
+## ✅ wta 2026-12-09 (6 features)
+
+- `wta inspect --diff <apk2>` — Hipp-style exit 1 on diff. (`3ec648c`)
+- `wta init --list` + `--template <name>` alias. (`7184cf2`)
+- `wta validate --explain` — hints for failed checks (+JSON, `hint` omitempty). (`22bd3f2`)
+- `wta diff --ignore` — default `file,buildTime`; shared `filterDiffs` (new `diff_filter.go`). (`de686a9`)
+- `wta diff` exit 1 (было всегда 0, CI теперь может гейтить). (`0c3eeba`)
+- `--template builtin:minimal|webview` → `shells/go-webview/shell_webview.apk` (~29 KB). (`b2f5488`)
+- CHANGELOG обновлён. (`47941bb`)
+- Все запушены: https://github.com/x2v0/w2a
+
 ## 📜 goshell — история патчей
 
 Запусти в `~/gowrk/goshell`:

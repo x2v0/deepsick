@@ -131,6 +131,9 @@ MC/DC (Modified Condition/Decision Coverage) — **метрика покрыти
 - ✅ `RULES.md` #27 — Хипп (текст, не автоматизирован).
 - ✅ `skills/` — спецификация (в планах, §5.1).
 - ⏳ CI-вердикт — в планах (§5.5 agent-proof).
+- ⏳ `agent-proof` — хук перед действием, хук остановки (не реализован).
+- ✅ `wta baseline` — регрессия (exit 1 при diff, Hipp-стиль).
+- ✅ `wta diff` — сравнение APK (field-by-field).
 - ⏳ Regression corpus 1000+ — в планах.
 - ⏳ JSONL-трейсы — в планах.
 

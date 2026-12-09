@@ -8,8 +8,8 @@
 ## 📊 Метрики (Текущий спринт)
 
 - **Сэкономлено времени:** ~75 часов.
-- **Критический статус:** Квота DeepSeek **~50%**. Релиз **v0.6.0** создан (GitHub). Тап в DeepSeek **не работает** (1×1 WebView → отрицательные координаты).
-- **Текущая проблема:** кнопка отправки в DeepSeek не находится по координатам. Нужен семантический поиск (aria-label / data-testid / fallback).
+- **Критический статус:** Квота DeepSeek **~50%**. Релиз **v0.6.0** создан (GitHub). **Тап побеждён** (семантический поиск).
+- **Текущая проблема:** MCP-сервер и Qwen/Perplexity fallback.
 
 ## ✅ Завершенные шаги (Фаза 0, 1, 1.5)
 
@@ -53,7 +53,7 @@
 | Шаг | Что нужно сделать | Время на ПК (оценка) | Статус |
 | :--- | :--- | :--- | :--- |
 | **13. Logs to Web UI**| `/api/logs` + вкладка "Логи" | 4 часа | ✅ Сделано (v0.5.1) |
-| **14. Fix Output** | Семантический поиск кнопки (aria-label, data-testid, fallback last button/svg) | 2 часа | 🔴 Патч готов, не применён |
+| **14. Fix Output** | Семантический поиск кнопки (aria-label, data-testid, fallback last button/svg) | 2 часа | ✅ Сделано (v0.6.1) |
 | **14. MCP-сервер** | `/mcp`: `tools/list`, `tools/call` (файлы, shell, APK) | 2 дня (16 ч) | ⏳ |
 | **15. DSH API layer** | DSH API (sessions, agent loop, tools) поверх `stc-go` | 3 дня (24 ч) | ⏳ |
 | **16. Парсер `cordis.yml`** | Читать `cordis.yml`, маппить плагины на `stc-go` fibers | 2 дня (16 ч) | ⏳ |
@@ -103,7 +103,11 @@
 | **5. POST /api/files** | Добавить в Go для тестов записи | ✅ v0.1.0 |
 | **6. Mock SAF** | Go-эмулятор Java-сокета для тестов | ✅ v0.1.0 |
 | **7. CLI Tests** | Тесты для goRO и goRW (Python, Go) | ✅ v0.1.0 |
-| **8. Web Demos** | `make demo-webRO`, `demo-webRW` | ⏳ |
+| **8. Web Demos** | `make demo-webRO`, `demo-webRW` | ✅ v0.1.5 |
+| **wta v4.3** | Tier 1-3.3 + diff + baseline + dump-manifest | ✅ (не закоммичено) |
+| **Tier 3.4 `strings`** | `wta strings <apk>` | ⏳ |
+| **Signature v2/v3/v3.1/v4** | `internal/apksig/` | ⏳ |
+| **Move examples/tests** | `x2v0/wta-examples` | ⏳ |
 | **9. w2a Cleanup** | Навести порядок в w2a (до deepsick) | ⏳ |
 | **10. RO-семантика (BUG-007)** | readOnlyRepo + ErrReadOnly + 405 + тест | ✅ v0.1.3 |
 | **11. pkill -x в test-*** | `pkill -9 -x` вместо `-f` (не убивает sh/make) | ✅ v0.1.4 |

@@ -20,13 +20,14 @@
 5. **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт). Жёлтая кнопка Logs убрана (Web UI logs tab).
 6. **`/api/dump`** и спам `[DIAG3]` — удалены (были для отладки).
 
-## ✅ goshell v0.1.4 (отдельный репо)
+## ✅ goshell v0.1.5 (отдельный репо)
 
 - **`BUG-007`**: `goRO`/`webRO` — read-only enforced (`readOnlyRepo`, `ErrReadOnly`, `405`).
-- **`v0.1.3`**: `tests/test_api.py` с `EXPECT_RO=1` (RED→GREEN, Хипп), `BUGS.md`.
-- **`v0.1.4`**: `pkill -9 -x` в `test-*` (не убивает `sh`/`make`), `make help`.
+- **`BUG-008`**: RO-сервер падал на Android (`-root` fix).
+- **`BUG-009`**: ложная тревога `goRO=goRW` (verify ловит).
+- **`v0.1.5`**: Go unit-тесты (4 variants) + web integration tests + `make verify` (`wta inspect --json`).
 - **5 APK**: `base`, `goRO`, `goRW`, `webRO`, `webRW` (разные package names).
-- **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.4`).
+- **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.5`).
 
 
 ## 📜 goshell — история патчей
@@ -37,30 +38,20 @@
 
 **Как читать:** `v0.1.3` — `BUG-007` (RO-семантика). `v0.1.4` — `pkill -x` (Killed fix). `v0.1.2` — permissions/cleartext/ImportHelper. `v0.1.0`–`v0.1.1` — initial (5-level matryoshka, SAF, mock_saf).
 
-## 🔴 Текущая проблема (блокер)
-**Тап по кнопке отправки в DeepSeek не работает.**
-
-**Симптомы (из `logcat`):**
-- `[POLLER_V22] GOT PROMPT` есть.
-- `[TAP] Button NOT found` (нет `[TAP] Found button`).
-- `[DIAG] textarea rect={"x":-24.5, "y":4.5, ...}` — **отрицательные координаты**.
-- `[DIAG] buttons=[{"tag":"svg", "x":-245, ...}, ...]` — все `x` отрицательные.
-
-**Причина:** `dsWebView` 1×1 пиксель в углу → layout невидим → координаты за левым краем. Поиск по геометрии (`r.left > textareaRect.right - 10`) **никогда не сработает**. `shadowRoots=[]`, `iframes=0` — DOM обычный, кнопка есть.
+## ✅ Блокер побежден (v0.6.1)
+**Тап по кнопке отправки в DeepSeek РАБОТАЕТ.**
 
 **Решение:** семантический поиск (не по координатам):
 1. По `aria-label` / `data-testid` / `title` (regex `send|отправ|submit`).
 2. Fallback — последний `<button>` или `<svg>` внутри родителя `textarea`.
 
-**Статус:** патч **НЕ применён** (был готов, но не закоммичен). Следующая сессия — применить заново.
+**Статус:** патч **применён** и закоммичен в `v0.6.1`. Координатный поиск убран (1×1 WebView больше не мешает).
 
-## 🎯 Следующий шаг (начни отсюда)
+## 🎯 Следующий шаг
 
-1. **Проверить:** `grep -n "semantic match" app/android/app/src/main/assets/inject.js` — должно быть пусто.
-2. **Применить патч:** заменить координатный поиск (`let sendBtn = null;` … `if (sendBtn) {`) на семантический (aria-label + fallback last button/svg).
-3. **Собрать:** `make release` → `v0.6.1`.
-4. **Тест:** open DeepSeek → написать вручную → `rish -c "logcat -s DeepSick:*"` → ждать `[TAP] semantic match` или `[TAP] fallback last`.
-5. **Если не сработает:** в логе `[TAP2] tag=... cls=... html=...` — по нему найти реальный `aria-label` и уточнить селектор.
+1. **MCP-сервер** (`/mcp`).
+2. **Qwen/Perplexity** — fallback источники (когда DeepSeek урезает квоты).
+3. **`mtapi`** — интеграция 30+ датчиков.
 
 ## 🔧 Инфраструктура
 - `make install` — сборка + установка APK.

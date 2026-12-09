@@ -49,6 +49,12 @@
 
 **Как читать:** `v0.1.3` — `BUG-007` (RO-семантика). `v0.1.4` — `pkill -x` (Killed fix). `v0.1.2` — permissions/cleartext/ImportHelper. `v0.1.0`–`v0.1.1` — initial (5-level matryoshka, SAF, mock_saf).
 
+## ✅ Безопасность (v0.6.2-pre)
+
+- **API Token:** `deepsick-core` теперь требует `-token` (или генерирует случайный). Все `/api/*` и `/v1/*` защищены `authMiddleware`.
+- **Проверено:** `no-token=401`, `wrong-token=401`, `with-token=200`, `query-token=200`.
+- **Коммит:** `f630dad`.
+
 ## ✅ Блокер побежден (v0.6.1)
 **Тап по кнопке отправки в DeepSeek РАБОТАЕТ.**
 

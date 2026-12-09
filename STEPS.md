@@ -10,6 +10,7 @@
 - **Сэкономлено времени:** ~75 часов.
 - **Критический статус:** Квота DeepSeek **~50%**. Релиз **v0.6.0** создан (GitHub). **Тап побеждён** (семантический поиск).
 - **Текущая проблема:** MCP-сервер и Qwen/Perplexity fallback.
+- **GUI-тесты (Playwright):** внедрить (взять `tests/` из `mtapi`). *TODO*.
 
 ## ✅ Завершенные шаги (Фаза 0, 1, 1.5)
 
@@ -64,6 +65,7 @@
 | **21. Debug UI (mini-inspector)** | Вкладка «Debug» в Web UI: `tools/list`, `tools/call`, JSON-RPC history | 6 часов | ⏳ |
 | **22. CLI-режим MCP** | `./deepsick-mcp --call ... --args ...` для автотестов (без APK) | 4 часа | ⏳ |
 | **23. Stateless HTTP** | `/mcp` без сессий (MCP 2026), `_meta` с версией | 4 часа | ⏳ |
+| **24. GUI-тесты (Playwright)** | `jsdom` + Playwright для `inject.js` и `/ui/app.js` (эталон — `mtapi/tests/`) | 6 часов | ⏳ |
 
 ## 📝 Как ведем учет
 

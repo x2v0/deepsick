@@ -8,7 +8,7 @@
 ## 📊 Метрики (Текущий спринт)
 
 - **Сэкономлено времени:** ~75 часов.
-- **Критический статус:** Квота DeepSeek **~50%**. Релиз **v0.6.0** создан (GitHub). **Тап побеждён** (семантический поиск).
+- **Критический статус:** Квота DeepSeek **~7%**. Релиз **v0.6.0** создан (GitHub). **Тап побеждён** (семантический поиск). API защищено токеном.
 - **Текущая проблема:** MCP-сервер и Qwen/Perplexity fallback.
 - **GUI-тесты (Playwright):** внедрить (взять `tests/` из `mtapi`). *TODO*.
 
@@ -118,3 +118,6 @@
 | **14. wta validate --explain** | hints for failed checks (+JSON) | ✅ 2026-12-09 (`22bd3f2`) |
 | **15. wta diff --ignore + exit 1** | default file,buildTime; shared `filterDiffs`; Hipp exit | ✅ 2026-12-09 (`de686a9`, `0c3eeba`) |
 | **16. wta builtin:minimal\|webview** | resolve to `shells/go-webview/shell_webview.apk` | ✅ 2026-12-09 (`b2f5488`) |
+| **17. API Token (deepsick)** | authMiddleware + `-token` + autogeneration | ✅ 2026-12-09 (`f630dad`) |
+| **18. w2a make check** | `make check` (build + test) | ✅ 2026-12-10 (`50470d2`) |
+| **19. w2a builtin:headless WIP** | mark as WIP in `--list` | ✅ 2026-12-10 (`cc9650a`) |

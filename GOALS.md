@@ -230,7 +230,7 @@ MCP-сервер внутри Go-сервера. Инструменты:
 - ⏳ **MCP-сервер** — в разработке.
 - ⏳ **DSH-совместимость** — загрузка `dsh-*` через MCP-мост.
 - ✅ **`wta` v4.3** — Tier 1-3.3 (`inspect --json` + `diff` + `baseline` + `dump-manifest`).
-- ⏳ **`wta` Tier 3.4** — `strings` (name → value из resources.arsc).
+- ✅ **`wta` Tier 3.4** — `strings` (name → value из resources.arsc). Реализовано в `cmd/wta/strings.go`.
 - ⏳ **`wta` Signature** — v2/v3/v3.1/v4 (internal/apksig/).
 - ⏳ **Move examples/tests** — `x2v0/wta-examples`.
 

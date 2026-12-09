@@ -43,7 +43,7 @@
 | `bridge/` | Go-модуль (ядро, тестируется на ПК). |
 | `stc-go/` | Cordis на Go (ядро композиции плагинов). |
 
-## Статус (v0.6.0)
+## Статус (v0.6.1)
 
 - ✅ **Релиз [`v0.6.0`](https://github.com/x2v0/deepsick/releases/tag/v0.6.0)** — APK на GitHub.
 - ✅ **`/api/logs`** — ring buffer (1000 строк) в Go-сервере, Web UI читает.
@@ -51,7 +51,7 @@
 - ✅ **`Makefile`** — цель `release`: bump → `make apk` → `gh release create`.
 - ✅ **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт).
 - ✅ **`wta` 4.2** — `assets` для `type: custom` (наш патч).
-- ⏳ **Блокер:** тап по кнопке отправки в DeepSeek не работает (1×1 WebView → отрицательные координаты). Решение: семантический поиск (`aria-label`, `data-testid`, fallback).
+- ✅ **Блокер побеждён (v0.6.1):** тап по кнопке отправки работает (семантический поиск: `aria-label`, `data-testid`, fallback last button/svg).
 - ⏳ **MCP-сервер** — в разработке (`/mcp`, stateless HTTP 2026).
 - ⏳ **DSH-совместимость** — загрузка `dsh-*` плагинов через MCP-мост.
 
@@ -92,7 +92,7 @@
 - **Найти работу** — удалённо в DeepSeek (или в сообществе DeepSeek).
 - **Предложить сообществу** — как вклад в экосистему.
 
-Подробности: [GOALS.md](GOALS.md), [RESURRECT.md](RESURRECT.md), [STEPS.md](STEPS.md), [RULES.md](RULES.md).
+Подробности: [GOALS.md](GOALS.md), [STEPS.md](STEPS.md), [RESURRECT.md](RESURRECT.md), [IDEAS.md](IDEAS.md), [RULES.md](RULES.md).
 
 ## Публикации
 

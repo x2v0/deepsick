@@ -6,7 +6,7 @@
 
 ## 1. Две главные цели
 
-1. **Писать приложения бесплатно и бесконечно** — на Android, через DeepSeek (free web), без API-ключа.
+1. **Писать приложения бесплатно и бесконечно** — на Android, через DeepSeek (free web), **Qwen** (fallback), **Perplexity** (fallback), без API-ключа.
 2. **Победить Claude Code** — по функционалу (MCP, DevTools, сборка APK на телефоне) и по цене (бесплатно).
 
 ## 2. Архитектура
@@ -225,9 +225,13 @@ MCP-сервер внутри Go-сервера. Инструменты:
 - ✅ **`bump_version.py`** + `Makefile` release (bump → apk → gh release).
 - ✅ **Мост V22** — SSE-парсер с отсечением CoT. `dsWebView` 1×1 (скрыт).
 - ✅ **`wta` 4.2** — `assets` для `type: custom`.
-- ⏳ **Блокер:** тап по кнопке отправки в DeepSeek (1×1 WebView → отрицательные координаты). Решение: семантический поиск (`aria-label`, `data-testid`, fallback).
+- ✅ **Блокер побеждён (v0.6.1):** тап по кнопке отправки в DeepSeek работает (семантический поиск).
 - ⏳ **MCP-сервер** — в разработке.
 - ⏳ **DSH-совместимость** — загрузка `dsh-*` через MCP-мост.
+- ✅ **`wta` v4.3** — Tier 1-3.3 (`inspect --json` + `diff` + `baseline` + `dump-manifest`).
+- ⏳ **`wta` Tier 3.4** — `strings` (name → value из resources.arsc).
+- ⏳ **`wta` Signature** — v2/v3/v3.1/v4 (internal/apksig/).
+- ⏳ **Move examples/tests** — `x2v0/wta-examples`.
 
 ## 14. Старые цели
 

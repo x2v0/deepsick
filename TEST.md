@@ -121,7 +121,8 @@ MC/DC (Modified Condition/Decision Coverage) — **метрика покрыти
 
 1. **Уровень 1 (обязательный):** `go test` + `go vet` + coverage. CI.
 2. **Уровень 2 (критические пути):** property-based тесты на инварианты («парсер SSE не теряет байты», «реестр источников возвращает валидный или ошибку»).
-3. **Уровень 3 (опционально, upstream):** MC/DC через `testcase()` + ручное ревью.
+3. **Уровень 2.5 (GUI, Playwright):** `jsdom` + Playwright для WebView (кнопки, вкладки, RPC). *Эталон — `mtapi/tests/`.*
+4. **Уровень 3 (опционально, upstream):** MC/DC через `testcase()` + ручное ревью.
 
 **Что не делаем:** не гонимся за 100% MC/DC в MVP. Это цель для версии сообществу.
 
@@ -134,6 +135,8 @@ MC/DC (Modified Condition/Decision Coverage) — **метрика покрыти
 - ⏳ `agent-proof` — хук перед действием, хук остановки (не реализован).
 - ✅ `wta baseline` — регрессия (exit 1 при diff, Hipp-стиль).
 - ✅ `wta diff` — сравнение APK (field-by-field).
+- ✅ **GUI-тесты (Playwright)** — эталон в `mtapi/tests/` (jsdom, eslint, acorn).
+- ⏳ **GUI-тесты для `deepsick`/`goshell`** — `inject.js` и `/ui/app.js` (Playwright + webview-dbg).
 - ⏳ Regression corpus 1000+ — в планах.
 - ⏳ JSONL-трейсы — в планах.
 
@@ -144,3 +147,4 @@ MC/DC (Modified Condition/Decision Coverage) — **метрика покрыти
 - **agent-proof:** https://github.com/tym83/agent-proof
 - **Крик и Кох (NCC):** §5.10 в `GOALS.md`
 - **Наш разбор METR:** https://x2v0.github.io/blog/#post-27
+- **mtapi (эталон GUI-тестов):** https://github.com/x2v0/mtapi

@@ -130,5 +130,59 @@ Go-код в ответах агента — **не** shell-команды. Ко
 Это позволяет **не терять** результаты при прокрутке и вставлять их в чат/редактор.
 Правило #36 было только для `cat`. #38 расширяет его на **любой** вывод.
 
+## #39 — `cat` >150 строк: диапазон или clipboard
+Файл >150 строк — не тащи весь в контекст. Два легальных пути (**без** #28-нарушений — **никаких** `sed`/`awk`/`head`/`tail`/`grep`):
+1. Весь файл в clipboard, читаешь с экрана постепенно:
+       cat file | tee >(termux-clipboard-set)
+2. Диапазон `N..M` — `python3`-слайс (это `cat` того же файла, просто через python):
+       python3 -c 'import sys;L=open(sys.argv[1]).readlines();sys.stdout.write("".join(L[int(sys.argv[2])-1:int(sys.argv[3])]))' file N M | tee >(termux-clipboard-set)
+Экономия: `main.go` (300 строк) → 20 строк вокруг `cmdValidate` = −30% токенов.
+
+## #40 — Batch: план → один скрипт → одна проверка
+Вместо `patch → build → test` на каждый anchor:
+1. `cat f1 f2 f3 | tee >(termux-clipboard-set)` — все нужные файлы **одним** вызовом.
+2. План: список anchors + изменений (текстом).
+3. **Один** `python3 - << 'PYEOF'` со **всеми** `assert` (#31).
+4. `go build && make test` — **одной** командой.
+Экономия: ~2× round-trips на многoшаговых задачах.
+
+## #41 — `make check` (одна команда = build + tests)
+Если в репо `Makefile` — добавить цель:
+
+    check: build test-goRO test-goRW
+    	@echo "✅ all green"
+
+Вместо `go build && make test-goRO && make test-goRW` — `make check`.
+(Для `w2a`: `check: build test`; для `goshell`: `check: all tests`.)
+
+## #42 — `wait_for_port` вместо `sleep 1`
+После запуска сервера — ждать порт, не `sleep`:
+
+    @for i in $$(seq 1 40); do nc -z 127.0.0.1 8334 && break || sleep 0.05; done
+
+Экономия: 2.3 сек → 50–200 мс **×** N тестов.
+`nc` (`netcat`) в Termux — `pkg install netcat-openbsd`.
+
+## #43 — После 2 циклов гипотез — сменить инструмент
+Если **2** `cat→гипотеза→patch` **не** дали результата — **не** 3-й `cat`.
+Сменить на:
+- `pgrep -af <name>` — кто держит процесс (без `grep`, #28)  
+  (или `ps aux` полностью — если нужен контекст, но без `| grep`)
+- `lsof -i :PORT` / `netstat -tlnp` — кто слушает
+- `strace -p PID -f` — что делает процесс
+- `dmesg` (полный, #28) — OOM/kill
+- `git bisect` — когда сломалось
+
+Баг `Killed` (сессия 2026-12-09): 12+ циклов `cat` → 0. Найден **`pgrep -af`** → `go run .../exe/server -port 8334` (stale, держал порт).
+Экономия на race/fork/port-багах: **×2** (x0.5→x1.5, не x6).
+
+---
+
+## #44 — `builtin:*` в `wta` (специфично для w2a)
+`--template builtin:minimal|webview` → `shells/go-webview/shell_webview.apk` (29 KB).
+Резолвер: `$WTA_ROOT` > exe-dir > `../` > `../../`.
+Не путать с `builtin:headless` (`shells/go-headless` — WIP, error).
+
+
 
 

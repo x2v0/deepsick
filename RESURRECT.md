@@ -41,6 +41,13 @@ cd ~/w2a && git status 2>&1 | tee >(termux-clipboard-set)
 - **Репозиторий**: https://github.com/x2v0/goshell (tags: `v0.1.0`–`v0.1.5`).
 
 
+## ✅ w2a: v2 signing (pure Go, 2026-12-10)
+
+- **`internal/apksig/`** — v1 + **v2** (pure Go, 1:1 AOSP `V2SchemeSigner`/`V2SchemeVerifier`).
+- **`wta-signapk --v2`** — работает **без** `apksigner`/JDK.
+- **`TestV2Sign`** — `apksigner verify --verbose --min-sdk-version 28` → `Verified using v2 scheme: true`.
+- **Коммит:** `(см. git log)`.
+
 ## ✅ wta 2026-12-09 (6 features)
 
 - `wta inspect --diff <apk2>` — Hipp-style exit 1 on diff. (`3ec648c`)

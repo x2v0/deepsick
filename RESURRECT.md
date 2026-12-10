@@ -1,5 +1,16 @@
 # RESURRECT.md — холодный старт
 
+## 0. Перед стартом (git log, CHANGELOG)
+**Не читай `RESURRECT.md` как истину — он устаревает. Сначала:**
+```bash
+cd ~/w2a && git log --oneline -20 2>&1 | tee >(termux-clipboard-set)
+cd ~/w2a && git log --oneline --all --decorate 2>&1 | tee >(termux-clipboard-set)
+cd ~/w2a && cat CHANGELOG.md 2>&1 | tee >(termux-clipboard-set)
+cd ~/w2a && git status 2>&1 | tee >(termux-clipboard-set)
+```
+**Потом** — `RESURRECT.md` (**как** дополнение, **не** замена).
+
+
 ## Где что лежит
 
 - `~/deepsick/` — корень проекта (репозиторий).

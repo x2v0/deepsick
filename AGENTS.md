@@ -125,6 +125,26 @@
 
 **Правило:** после `runInspectTo`/`SignFile`/любой экспортируемой сигнатуры — `go vet ./... && go test ./... && make check`.
 
+
+## #31-ext2 — f-string с `}` в assert — осторожно
+
+**Правило:** в Python-патчах — **`f"..."` с `}`** в тексте (особенно в assert с `'}\n'` или сообщением) — **`SyntaxError: unterminated f-string`**. **Причина:** `}` в f-string закрывает выражение; `}}` — escape — но не всегда очевидно.
+
+**Решение:** в assert — **`raise AssertionError("msg: %r" % (x,))`** (без f-string) — **или** `"..." % x` — **никаких** `{}` в строке. Или — `f"..."` с **`}}`** для литерала `}`.
+
+**Пример (сессия goshell 2026-12-15):** `assert lines[j_close+1] == '}\n', f"Save close не найден: {lines[j_close+1]!r}"` → `SyntaxError: unterminated f-string literal`. **Фикс** — `raise AssertionError("Save close: %r" % (lines[j_close+1],))`.
+
+**Правило:** **f-string** — только для простых сообщений (без `}` в тексте); для assert с `}` — **`%` format** или `raise AssertionError`.
+
+
+## #31-ext3 — `assert new_c != old_c` не для замены строки на строку
+
+**Правило:** `assert new_c != old_c` (число строк) — **не** для **замены строки на строку** (число строк не меняется → `no-op` → падение до записи → файл не записан). **Для замены 1→1** — `assert new_line != old_line` **до записи** + `assert lines[i] == new_line` **после** (проверка присвоения). **`new_c != old_c`** — только для вставки/удаления строк.
+
+**Пример (сессия goshell 2026-12-15, 3 раза):** BUG-011 (отступ), BUG-017 (`safHandle`), BUG-018 (`probe_java.py` — `no-op: 162 == 162`). `assert new_c != old_c` упал → `lines[i] = new_sig` не записан → заглушка осталась старой → `IpcException is never thrown`.
+
+**Правило:** для замены 1→1 — `assert new_line != old_line` до + `assert lines[i] == new_line` после. `new_c != old_c` — только для вставки/удаления.
+
 ## #32 — Не форкай свой бинарь
 `exec.Command(os.Executable(), ...)` на Termux/Android ненадёжен (pipe, env, fork).
 Если нужен вывод функции — вызывай её **в том же процессе** с `io.Writer`.
@@ -144,6 +164,18 @@
 **Почему:** `internal/apk/strip.go` добавил `runTool`, а `internal/apk/tools.go:53` **уже** имел `runTool` → `redeclared in this block`.
 
 **Пример:** `python3 -c 'import os; [print(f) for f in os.listdir("internal/apk") if f.endswith(".go")]'` → `python3`-поиск `func runTool` в каждом (без `grep`, #28).
+
+
+## #33-ext2 — полный `cat` перед патчем, no slices (расширение #33/#39)
+
+**Правило:** перед патчем — **полный `cat`** файла или **полный `cat` блока** (от `func`/`function`/`def` до закрывающей `}`/`end` на нулевом уровне — **включая все строки после**).
+**Слайс** (`lines[175:205]`) — только для **чтения** файлов >150 строк (#39) — **не для патча**. Патч — **точный блок** — без лишних строк.
+
+**Почему:** слайс скрывает лишние строки после блока. `old_block` не совпадает (короче на 2 строки) → `lines[i:i+20] = new_block` заменяет 20 из 22 → `return nil` + `}` остаются вне функции → `syntax error: non-declaration statement outside function body`.
+
+**Пример (сессия goshell 2026-12-15):** слайс `safblob.go 175–205` скрыл `return nil` + `}` после `Save` (строки 186–187). `old_block` (20 строк) не совпал с 22 → `lines[i:i+20] = new_block` → лишние строки → `syntax error`. **Полный `cat`** увидел бы сразу.
+
+**Правило `assert`:** после `old_block` — `assert lines[i+len(old_block)] == expected_next` (следующая строка — не `return`/`}` дубль). Или — `find_func_end(lines, i)` (счёт `{`/`}`, кавычки — сложно, но для простых Go/JS — ок) — `lines[i:end+1] = new_block` — `new_block` включает `}`.
 
 ## #34 — Функция → `io.Writer` (расширение #32)
 Функция, которую вызывают из CLI **и** из кода, принимает `io.Writer` первым аргументом.

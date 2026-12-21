@@ -92,7 +92,7 @@
 - **Найти работу** — удалённо в DeepSeek (или в сообществе DeepSeek).
 - **Предложить сообществу** — как вклад в экосистему.
 
-Подробности: [GOALS.md](GOALS.md), [STEPS.md](STEPS.md), [RESURRECT.md](RESURRECT.md), [IDEAS.md](IDEAS.md), [RULES.md](RULES.md).
+Подробности: [GOALS.md](GOALS.md), [STEPS.md](STEPS.md), [RESURRECT.md](RESURRECT.md), [IDEAS.md](IDEAS.md), [AGENTS.md](AGENTS.md).
 
 ## Публикации
 

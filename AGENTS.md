@@ -197,7 +197,7 @@ CLI передаёт `os.Stdout`, `diff` передаёт `bytes.Buffer`. Обё
     cat file | tee >(termux-clipboard-set)
 
 `tee` пишет в stdout (экран) **и** в process substitution (clipboard).
-Полезно для больших файлов (`main.go`, `inspect.go`, `RULES.md`, `BUGS.md`) — не терять вывод при прокрутке Termux.
+Полезно для больших файлов (`main.go`, `inspect.go`, `AGENTS.md`, `BUGS.md`) — не терять вывод при прокрутке Termux.
 Требует bash/zsh (process substitution); Termux по умолчанию — bash.
 
 ## #37 — Go-код в сообщении — не для копирования

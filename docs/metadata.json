@@ -1,0 +1,26 @@
+{
+  "title": "Gödel, Popper, and AI: The Cost of Verification",
+  "description": "The cost of verification exceeds the cost of generation. Gödel's incompleteness theorems and Popper's falsifiability criterion converge on AI-assisted development: generation is cheap, verification is expensive, and the human remains the bottleneck. The 'crutch' (tests, rules, discipline) makes verification cheap today; the part about intention and responsibility remains human.",
+  "creators": [
+    {
+      "name": "x2v0"
+    }
+  ],
+  "keywords": [
+    "Gödel",
+    "Popper",
+    "AI",
+    "falsifiability",
+    "incompleteness",
+    "verification",
+    "vibe coding",
+    "human-in-the-loop",
+    "software engineering",
+    "epistemology"
+  ],
+  "license": "CC-BY-4.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "language": "eng",
+  "access_right": "open"
+}

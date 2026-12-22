@@ -148,3 +148,4 @@ MC/DC (Modified Condition/Decision Coverage) — **метрика покрыти
 - **Крик и Кох (NCC):** §5.10 в `GOALS.md`
 - **Наш разбор METR:** https://x2v0.github.io/blog/#post-27
 - **mtapi (эталон GUI-тестов):** https://github.com/x2v0/mtapi
+- ***Gödel, Popper, and AI** https://zenodo.org/records/25541075?preview_file=godel-popper-ai-en.md

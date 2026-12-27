@@ -43,6 +43,20 @@
 | `bridge/` | Go-модуль (ядро, тестируется на ПК). |
 | `stc-go/` | Cordis на Go (ядро композиции плагинов). |
 
+## Плагины (`stc-go`) — две реализации
+
+Универсальность: **один код** (`goshell/pkg/<name>`) — **два режима**: кубик (compile-time, `sick`) и `stc-go` плагин (runtime, `deepsick`).
+
+| Плагин | Кубик (`goshell/pkg`) | `stc-go` плагин (`deepsick`) |
+|---|---|---|
+| `mesh` | `pkg/mesh` (`ygg`, Yggdrasil-нод) — 3 MCP (`mesh_status`/`mesh_lan`/`mesh_direct`) | `cmd/core/mesh_plugin.go` — ✅ |
+| `android-api` | `pkg/android-api` (71 метод, JSON-RPC к JavaBridge) | `cmd/core/android_plugin.go` — ✅ |
+| `dns` | `pkg/dns` (DoH, 1.1.1.1) | `cmd/core/dns_plugin.go` — ✅ |
+
+**Следующие** (TODO): `webview-dbg`, `shell`, `events`, `mcp`, `github`, `safblob`, `files`.
+
+**Как добавить** (паттерн `mesh`): `go get github.com/x2v0/goshell/app/go/pkg/<name>` → `cmd/core/<name>_plugin.go` (`stc.Component`, `Apply` → `ctx.Effect`) → `root.Load(<name>Component())` в `main.go` → `-checklinkname=0` (Makefile).
+
 ## Статус (v0.6.1)
 
 - ✅ **Релиз [`v0.6.0`](https://github.com/x2v0/deepsick/releases/tag/v0.6.0)** — APK на GitHub.

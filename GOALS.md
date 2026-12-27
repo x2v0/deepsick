@@ -26,6 +26,8 @@
 |---|---|---|
 | **sick** | Go-сервер (goshell) | rw + web + shell allow, MCP 33, events, ws, android-api 71, safblob, shell, repository, ui |
 | **webview-dbg** | CDP-клиент | Pages, Handler, JS, Eval, HTML, Query, Click, Type, DomTree, ws.go |
+| **mesh** | `ygg` (Yggdrasil) | встроенный нод, 3 MCP (`mesh_status`/`mesh_lan`/`mesh_direct`) — кубик + `stc-go` плагин |
+| **android-api** | 71 метод (Java) | `Process` + JSON-RPC — кубик + `stc-go` плагин |
 | **bridge** | DeepSeek-мост | pipe input/output; PoW; GUI |
 | **ctx** (новое) | вторая тень | всё, что умеет человек |
 

@@ -298,6 +298,9 @@ func main() {
 	// dns — stc-go плагин (DoH). Кубик: goshell/pkg/dns.
 	root.Load(dnsComponent())
 
+	// github — stc-go плагин (GitHub Repository). Кубик: goshell/pkg/repository/github.
+	root.Load(githubComponent())
+
 	log.Printf("deepsick-core listening on %s", addr)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

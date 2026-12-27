@@ -52,8 +52,9 @@
 | `mesh` | `pkg/mesh` (`ygg`, Yggdrasil-нод) — 3 MCP (`mesh_status`/`mesh_lan`/`mesh_direct`) | `cmd/core/mesh_plugin.go` — ✅ |
 | `android-api` | `pkg/android-api` (71 метод, JSON-RPC к JavaBridge) | `cmd/core/android_plugin.go` — ✅ |
 | `dns` | `pkg/dns` (DoH, 1.1.1.1) | `cmd/core/dns_plugin.go` — ✅ |
+| `github` | `pkg/repository/github` (REST: tree, contents, releases, commits, branches, ...) | `cmd/core/github_plugin.go` (env `GITHUB_URL`) — ✅ |
 
-**Следующие** (TODO): `webview-dbg`, `shell`, `events`, `mcp`, `github`, `safblob`, `files`.
+**Следующие** (TODO): `webview-dbg`, `shell`, `events`, `mcp`, `safblob`, `files`.
 
 **Как добавить** (паттерн `mesh`): `go get github.com/x2v0/goshell/app/go/pkg/<name>` → `cmd/core/<name>_plugin.go` (`stc.Component`, `Apply` → `ctx.Effect`) → `root.Load(<name>Component())` в `main.go` → `-checklinkname=0` (Makefile).
 

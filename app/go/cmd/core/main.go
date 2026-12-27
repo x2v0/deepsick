@@ -295,6 +295,9 @@ func main() {
 	// android-api — stc-go плагин (JSON-RPC к JavaBridge). Кубик: goshell/pkg/android-api.
 	root.Load(androidAPIComponent())
 
+	// dns — stc-go плагин (DoH). Кубик: goshell/pkg/dns.
+	root.Load(dnsComponent())
+
 	log.Printf("deepsick-core listening on %s", addr)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

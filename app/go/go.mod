@@ -1,10 +1,35 @@
 module github.com/x2v0/deepsick
 
-go 1.26.0
+go 1.27.4
 
-require github.com/0xdenny218/stc-go v0.2.0
+require (
+	github.com/0xdenny218/stc-go v0.2.0
+	github.com/x2v0/goshell-android/shell/go v0.0.0
+	github.com/x2v0/goshell/app/go v0.0.0-20261225060641-a4d6af1e47fa
+)
 
-require github.com/x2v0/goshell-android/shell/go v0.0.0
+require (
+	filippo.io/edwards25519 v1.2.0 // indirect
+	github.com/Arceliar/ironwood v0.0.0-20261023231900-0712eccbb962 // indirect
+	github.com/Arceliar/phony v0.0.0-20220903101357-530938a4b13d // indirect
+	github.com/bits-and-blooms/bitset v1.30.0 // indirect
+	github.com/bits-and-blooms/bloom/v3 v3.7.2 // indirect
+	github.com/coder/websocket v1.8.16 // indirect
+	github.com/gologme/log v1.3.0 // indirect
+	github.com/google/btree v1.1.3 // indirect
+	github.com/hjson/hjson-go/v4 v4.7.1 // indirect
+	github.com/quic-go/quic-go v0.66.0 // indirect
+	github.com/svanichkin/ygg v0.8.0 // indirect
+	github.com/wlynxg/anet v0.0.5 // indirect
+	github.com/yggdrasil-network/yggdrasil-go v0.5.15 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/time v0.16.0 // indirect
+	gvisor.dev/gvisor v0.0.0-20261211183550-f1f2ead70338 // indirect
+)
 
 replace github.com/x2v0/goshell-android/shell/go => ../shell/go
 

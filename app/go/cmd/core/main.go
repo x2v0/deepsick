@@ -289,6 +289,9 @@ func main() {
 		})
 	}
 
+	// mesh — stc-go плагин (Yggdrasil-нод). Кубик: goshell/pkg/mesh.
+	root.Load(meshComponent())
+
 	log.Printf("deepsick-core listening on %s", addr)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

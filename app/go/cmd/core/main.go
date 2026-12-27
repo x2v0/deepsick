@@ -301,6 +301,9 @@ func main() {
 	// github — stc-go плагин (GitHub Repository). Кубик: goshell/pkg/repository/github.
 	root.Load(githubComponent())
 
+	// fs — stc-go плагин (локальная ФС). Кубик: goshell/pkg/repository/fs.
+	root.Load(fsComponent())
+
 	log.Printf("deepsick-core listening on %s", addr)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

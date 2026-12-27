@@ -11,6 +11,7 @@
 ## Фаза 1: sick + webview-dbg
 
 - [ ] `sick` (из goshell) — базис APK: `rw` + `web` + `shell allow`.
+- [x] **Все кубики goshell = `ctx`-плагины (`stc-go` fibers)** — архитектура (пример: `mesh`; `android-api`, `dns` — ✅; `webview-dbg`, `shell`, `events`, `mcp`, `github`, `safblob` — TODO)
 - [x] `mesh` (`ygg`) — кубик (sick, 3 MCP) + `stc-go` плагин (deepsick) — ✅
 - [x] `android-api` (71) — кубик (sick) + `stc-go` плагин (deepsick) — ✅
 - [ ] `webview-dbg` — CDP-клиент (`Query`, `Click`, `DomTree`, `Eval`).

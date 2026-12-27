@@ -292,6 +292,9 @@ func main() {
 	// mesh — stc-go плагин (Yggdrasil-нод). Кубик: goshell/pkg/mesh.
 	root.Load(meshComponent())
 
+	// android-api — stc-go плагин (JSON-RPC к JavaBridge). Кубик: goshell/pkg/android-api.
+	root.Load(androidAPIComponent())
+
 	log.Printf("deepsick-core listening on %s", addr)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

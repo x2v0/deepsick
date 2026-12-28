@@ -21,6 +21,7 @@ require (
 	github.com/svanichkin/ygg v0.8.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	github.com/x2v0/goshell v0.2.0 // indirect
+	github.com/x2v0/webview-dbg v0.0.0 // indirect
 	github.com/yggdrasil-network/yggdrasil-go v0.5.15 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152 // indirect
@@ -36,3 +37,5 @@ replace github.com/0xdenny218/stc-go => ../../../stc-go
 replace github.com/x2v0/goshell-plugins => ../../../gowrk/goshell-plugins
 
 replace github.com/x2v0/goshell => ../../../gowrk/goshell
+
+replace github.com/x2v0/webview-dbg => ../../../gowrk/webview-dbg

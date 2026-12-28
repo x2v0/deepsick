@@ -24,6 +24,7 @@ import (
 	"github.com/x2v0/goshell-plugins/dns"
 	"github.com/x2v0/goshell-plugins/events"
 	"github.com/x2v0/goshell-plugins/safblob"
+	webviewdbg "github.com/x2v0/goshell-plugins/webview-dbg"
 	"github.com/x2v0/goshell-plugins/fs"
 	"github.com/x2v0/goshell-plugins/github"
 	"github.com/x2v0/goshell-plugins/mesh"
@@ -260,6 +261,8 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]any{"lines": logRing.Get()})
 	}))
 
+	mux.HandleFunc("/api/devtools/json", authMiddleware(webviewdbg.Handler(os.Getpid)))
+
 	// --- UI Endpoints ---
 	uiSub, _ := iofs.Sub(uiFS, "ui")
 	mux.Handle("/", http.FileServer(http.FS(uiSub)))
@@ -316,6 +319,9 @@ func main() {
 
 	// safblob — stc-go плагин (SAF, Unix-сокет). Внешний: goshell-plugins/safblob.
 	root.Load(safblob.Component())
+
+	// webview-dbg — stc-go плагин (CDP: DOM, JS, click, type, eval). Внешний: goshell-plugins/webview-dbg.
+	root.Load(webviewdbg.Component())
 
 	log.Printf("deepsick-core listening on %s", addr)
 

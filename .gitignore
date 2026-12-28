@@ -22,4 +22,5 @@ app/android/app/src/main/jniLibs/arm64-v8a/*.so
 
 # Go-бинарники (сборки на месте)
 app/go/deepsick-core
+app/go/core
 deepsick-core/

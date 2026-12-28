@@ -55,7 +55,7 @@
 | `github` | `pkg/repository/github` (REST: tree, contents, releases, commits, branches, ...) | `cmd/core/github_plugin.go` (env `GITHUB_URL`) — ✅ |
 | `fs` | `pkg/repository/fs` (локальная ФС: Get/List/Save) | `cmd/core/fs_plugin.go` (env `FS_ROOT`, default `content`) — ✅ |
 
-**Следующие** (TODO): `webview-dbg`, `shell`, `events`, `mcp`, `safblob`.
+**Сделано:** `mesh`, `android`, `dns`, `github`, `fs`, `events`, `safblob`, `webview-dbg` (8 — `goshell-plugins`). **Следующие (TODO):** `shell`, `mcp` (deepsick `/mcp` — `pkg/mcp` + `Register`).
 
 **Как добавить** (паттерн `mesh`): `go get github.com/x2v0/goshell/pkg/<name>` → `cmd/core/<name>_plugin.go` (`stc.Component`, `Apply` → `ctx.Effect`) → `root.Load(<name>Component())` в `main.go` → `-checklinkname=0` (Makefile).
 
@@ -68,7 +68,7 @@
 - ✅ **Мост V22** — парсер SSE с отсечением CoT. `dsWebView` 1×1 (скрыт).
 - ✅ **`wta` 4.2** — `assets` для `type: custom` (наш патч).
 - ✅ **Блокер побеждён (v0.6.1):** тап по кнопке отправки работает (семантический поиск: `aria-label`, `data-testid`, fallback last button/svg).
-- ⏳ **MCP-сервер** — в разработке (`/mcp`, stateless HTTP 2026).
+- ✅ **MCP-сервер** — `pkg/mcp/` (goshell) — `MCP` + `Register` + `Handle` (`33 tools` через `Register`); deepsick `/mcp` — потом (`pkg/mcp` + `Register`).
 - ⏳ **DSH-совместимость** — загрузка `dsh-*` плагинов через MCP-мост.
 
 ## Транспорт

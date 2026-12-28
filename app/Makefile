@@ -5,7 +5,6 @@ PKG_PATH    := x2v0/deepsick
 MODULE      := github.com/x2v0/deepsick
 PORT        := 8333
 
-GO_SHELL    := shell/go
 GO_APP      := go
 
 GOOS        ?= android
@@ -21,7 +20,6 @@ JNI         := android/app/src/main/jniLibs/$(ANDROID_ABI)
 all: apk
 
 tidy:
-	cd $(GO_SHELL) && go mod tidy
 	cd $(GO_APP) && go mod tidy
 
 build:

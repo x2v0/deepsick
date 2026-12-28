@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/0xdenny218/stc-go v0.2.0
-	github.com/x2v0/goshell v0.1.6-0.20261228112704-fae8eeaf336a
+	github.com/x2v0/goshell-plugins v0.0.0
 )
 
 require (
@@ -20,6 +20,7 @@ require (
 	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/svanichkin/ygg v0.8.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
+	github.com/x2v0/goshell v0.2.0 // indirect
 	github.com/yggdrasil-network/yggdrasil-go v0.5.15 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152 // indirect
@@ -31,3 +32,7 @@ require (
 )
 
 replace github.com/0xdenny218/stc-go => ../../../stc-go
+
+replace github.com/x2v0/goshell-plugins => ../../../gowrk/goshell-plugins
+
+replace github.com/x2v0/goshell => ../../../gowrk/goshell

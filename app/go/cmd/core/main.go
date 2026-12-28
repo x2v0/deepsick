@@ -20,6 +20,12 @@ import (
 	"syscall"
 
 	stc "github.com/0xdenny218/stc-go"
+	"github.com/x2v0/goshell-plugins/android"
+	"github.com/x2v0/goshell-plugins/dns"
+	"github.com/x2v0/goshell-plugins/events"
+	"github.com/x2v0/goshell-plugins/fs"
+	"github.com/x2v0/goshell-plugins/github"
+	"github.com/x2v0/goshell-plugins/mesh"
 )
 
 //go:embed ui/*
@@ -289,20 +295,23 @@ func main() {
 		})
 	}
 
-	// mesh — stc-go плагин (Yggdrasil-нод). Кубик: goshell/pkg/mesh.
-	root.Load(meshComponent())
+	// mesh — stc-go плагин (Yggdrasil-нод). Внешний: goshell-plugins/mesh.
+	root.Load(mesh.Component())
 
-	// android-api — stc-go плагин (JSON-RPC к JavaBridge). Кубик: goshell/pkg/android-api.
-	root.Load(androidAPIComponent())
+	// android-api — stc-go плагин (JSON-RPC к JavaBridge). Внешний: goshell-plugins/android.
+	root.Load(android.Component())
 
-	// dns — stc-go плагин (DoH). Кубик: goshell/pkg/dns.
-	root.Load(dnsComponent())
+	// dns — stc-go плагин (DoH). Внешний: goshell-plugins/dns.
+	root.Load(dns.Component())
 
-	// github — stc-go плагин (GitHub Repository). Кубик: goshell/pkg/repository/github.
-	root.Load(githubComponent())
+	// github — stc-go плагин (GitHub Repository). Внешний: goshell-plugins/github.
+	root.Load(github.Component())
 
-	// fs — stc-go плагин (локальная ФС). Кубик: goshell/pkg/repository/fs.
-	root.Load(fsComponent())
+	// fs — stc-go плагин (локальная ФС). Внешний: goshell-plugins/fs.
+	root.Load(fs.Component())
+
+	// events — stc-go плагин (Bus). Внешний: goshell-plugins/events.
+	root.Load(events.Component())
 
 	log.Printf("deepsick-core listening on %s", addr)
 

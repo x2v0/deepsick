@@ -25,6 +25,7 @@ import (
 	"github.com/x2v0/goshell-plugins/events"
 	"github.com/x2v0/goshell-plugins/safblob"
 	webviewdbg "github.com/x2v0/goshell-plugins/webview-dbg"
+	goshellmcp "github.com/x2v0/goshell-plugins/mcp"
 	"github.com/x2v0/goshell-plugins/fs"
 	"github.com/x2v0/goshell-plugins/github"
 	"github.com/x2v0/goshell-plugins/mesh"
@@ -263,6 +264,15 @@ func main() {
 
 	mux.HandleFunc("/api/devtools/json", authMiddleware(webviewdbg.Handler(os.Getpid)))
 
+	mux.HandleFunc("/mcp", authMiddleware(func(w http.ResponseWriter, r *http.Request) {
+		m, err := stc.Service[*goshellmcp.MCP](root, stc.UntypedKey("mcp"))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		m.Handle(w, r)
+	}))
+
 	// --- UI Endpoints ---
 	uiSub, _ := iofs.Sub(uiFS, "ui")
 	mux.Handle("/", http.FileServer(http.FS(uiSub)))
@@ -322,6 +332,9 @@ func main() {
 
 	// webview-dbg — stc-go плагин (CDP: DOM, JS, click, type, eval). Внешний: goshell-plugins/webview-dbg.
 	root.Load(webviewdbg.Component())
+
+	// mcp — stc-go плагин (ядро MCP). Внешний: goshell-plugins/mcp.
+	root.Load(goshellmcp.Component(goshellmcp.Options{}))
 
 	log.Printf("deepsick-core listening on %s", addr)
 

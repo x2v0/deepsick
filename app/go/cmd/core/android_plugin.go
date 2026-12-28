@@ -5,7 +5,7 @@ import (
 	"log"
 
 	stc "github.com/0xdenny218/stc-go"
-	"github.com/x2v0/goshell/app/go/pkg/android-api"
+	"github.com/x2v0/goshell/pkg/android-api"
 )
 
 // androidAPIComponent — stc-go плагин для android-api (JSON-RPC к JavaBridge).

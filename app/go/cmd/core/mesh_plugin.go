@@ -5,7 +5,7 @@ import (
 	"log"
 
 	stc "github.com/0xdenny218/stc-go"
-	"github.com/x2v0/goshell/app/go/pkg/mesh"
+	"github.com/x2v0/goshell/pkg/mesh"
 )
 
 // meshComponent — stc-go плагин для Yggdrasil-нода (runtime, deepsick).

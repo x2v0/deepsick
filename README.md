@@ -57,7 +57,7 @@
 
 **Следующие** (TODO): `webview-dbg`, `shell`, `events`, `mcp`, `safblob`.
 
-**Как добавить** (паттерн `mesh`): `go get github.com/x2v0/goshell/app/go/pkg/<name>` → `cmd/core/<name>_plugin.go` (`stc.Component`, `Apply` → `ctx.Effect`) → `root.Load(<name>Component())` в `main.go` → `-checklinkname=0` (Makefile).
+**Как добавить** (паттерн `mesh`): `go get github.com/x2v0/goshell/pkg/<name>` → `cmd/core/<name>_plugin.go` (`stc.Component`, `Apply` → `ctx.Effect`) → `root.Load(<name>Component())` в `main.go` → `-checklinkname=0` (Makefile).
 
 ## Статус (v0.6.1)
 

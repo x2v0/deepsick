@@ -4,8 +4,8 @@ go 1.27.4
 
 require (
 	github.com/0xdenny218/stc-go v0.2.0
+	github.com/x2v0/goshell v0.1.6-0.20261228112704-fae8eeaf336a
 	github.com/x2v0/goshell-android/shell/go v0.0.0
-	github.com/x2v0/goshell/app/go v0.0.0-20261225060641-a4d6af1e47fa
 )
 
 require (

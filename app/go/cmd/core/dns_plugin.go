@@ -4,7 +4,7 @@ import (
 	"log"
 
 	stc "github.com/0xdenny218/stc-go"
-	"github.com/x2v0/goshell/app/go/pkg/dns"
+	"github.com/x2v0/goshell/pkg/dns"
 )
 
 // dnsComponent — stc-go плагин для DoH (Cloudflare 1.1.1.1).

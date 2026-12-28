@@ -5,7 +5,7 @@ import (
 	"os"
 
 	stc "github.com/0xdenny218/stc-go"
-	"github.com/x2v0/goshell/app/go/pkg/repository/github"
+	"github.com/x2v0/goshell/pkg/repository/github"
 )
 
 // githubComponent — stc-go плагин для GitHub Repository (REST API).

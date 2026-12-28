@@ -23,6 +23,7 @@ import (
 	"github.com/x2v0/goshell-plugins/android"
 	"github.com/x2v0/goshell-plugins/dns"
 	"github.com/x2v0/goshell-plugins/events"
+	"github.com/x2v0/goshell-plugins/safblob"
 	"github.com/x2v0/goshell-plugins/fs"
 	"github.com/x2v0/goshell-plugins/github"
 	"github.com/x2v0/goshell-plugins/mesh"
@@ -312,6 +313,9 @@ func main() {
 
 	// events — stc-go плагин (Bus). Внешний: goshell-plugins/events.
 	root.Load(events.Component())
+
+	// safblob — stc-go плагин (SAF, Unix-сокет). Внешний: goshell-plugins/safblob.
+	root.Load(safblob.Component())
 
 	log.Printf("deepsick-core listening on %s", addr)
 

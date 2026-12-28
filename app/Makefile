@@ -25,7 +25,7 @@ tidy:
 build:
 	mkdir -p $(DIST)
 	cd $(GO_APP) && CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) \
-		go build -trimpath -ldflags="-s -w -checklinkname=0" -o ../$(DIST)/$(APP) ./cmd/core
+		go build -tags rw -trimpath -ldflags="-s -w -checklinkname=0" -o ../$(DIST)/$(APP) ./cmd/core
 
 so: build
 	mkdir -p $(JNI)

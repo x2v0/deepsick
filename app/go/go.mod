@@ -5,7 +5,6 @@ go 1.27.4
 require (
 	github.com/0xdenny218/stc-go v0.2.0
 	github.com/x2v0/goshell v0.1.6-0.20261228112704-fae8eeaf336a
-	github.com/x2v0/goshell-android/shell/go v0.0.0
 )
 
 require (
@@ -30,7 +29,5 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 	gvisor.dev/gvisor v0.0.0-20261211183550-f1f2ead70338 // indirect
 )
-
-replace github.com/x2v0/goshell-android/shell/go => ../shell/go
 
 replace github.com/0xdenny218/stc-go => ../../../stc-go
